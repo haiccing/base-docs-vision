@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-docs-vision",
-  "content": "aa610671385d50bcb23a74cf9c7fdca20648436601d57b5bb2be9d73364bf412",
+  "content": "c5786f9286569968ce5c48023dc6f0bec88afa5506afaa3291c700a7354142a0",
   "bare": "v1.36.0",
-  "date": "2026-11-17T05:34:45.573Z",
+  "date": "2026-11-17T09:56:03.510Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -75,12 +75,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-info",
       "ok": true,
       "tests": {
-        "passed": 7,
-        "total": 7
+        "passed": 8,
+        "total": 8
       },
       "asserts": {
-        "passed": 53,
-        "total": 53
+        "passed": 57,
+        "total": 57
       },
       "failures": []
     },
