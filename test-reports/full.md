@@ -1,6 +1,6 @@
 # Test report: haiccing/base-docs-vision
 
-The package passed its `full` set: all 8 units, 56 of 56 tests and 320 of 320 asserts.
+The package passed its `full` set: all 8 units, 56 of 56 tests and 326 of 326 asserts.
 
 | | |
 |---|---|
@@ -9,10 +9,10 @@ The package passed its `full` set: all 8 units, 56 of 56 tests and 320 of 320 as
 | Result | passed |
 | Units | 8 of 8 passed |
 | Tests | 56 of 56 passed |
-| Asserts | 320 of 320 passed |
-| Run | 2026-11-17 23:26 UTC |
+| Asserts | 326 of 326 passed |
+| Run | 2026-11-19 02:55 UTC |
 | Bare | v1.36.0 |
-| Content | `bc8c35d5d246f6a6f0e301faacb2bbbcbb884f59e3bb80106b23ffec57121bc4` |
+| Content | `39630550b29c91d3a0092afd74989774eb26c21c9aeb9d5d15648f102f82584b` |
 
 ## Units
 
@@ -25,6 +25,6 @@ The package passed its `full` set: all 8 units, 56 of 56 tests and 320 of 320 as
 | `/test/package` | passed | 1 of 1 | 1 of 1 |
 | `/test/modules/pear-full-square/mrepo-base-info` | passed | 8 of 8 | 57 of 57 |
 | `/test/modules/pear-full-square/mycelium-uri` | passed | 21 of 21 | 195 of 195 |
-| `/test/modules/pear-full-square/pkgm-base-check` | passed | 23 of 23 | 62 of 62 |
+| `/test/modules/pear-full-square/pkgm-base-check` | passed | 23 of 23 | 68 of 68 |
 
 Written by the package's pre-release from `full.json`, beside it. The content is the hash of the bundle that was tested, its test reports left out.
