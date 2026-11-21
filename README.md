@@ -24,6 +24,26 @@ From the bottom:
   one of the main components.
 - **AVRO:** objects become data structures, with schemas and typed values.
   From here up, a URI names a typed value, not stored bytes.
+- **One type system, an encoding per storage** (the team, 2026-11-21;
+  the human: "those JSON document can then have their avro schema, no?"):
+  the schema is the type; a document in git stays JSON, a record in a
+  topic AVRO's binary, a table Parquet's columns, all typed by the same
+  schema. A node's kind names its schema. The shapes JSON keeps to get
+  there: `base-docs-uri`, "Data shapes". Built: the encoding, the
+  install's registry, packages carrying their schemas
+  (`mycelium-value-avro`; `base-docs-package`, "Schemas"). Next: the
+  kinds' schemas (a swarm's node, the `howtos` namespace, a lookup db
+  entry, a trace), documents validated against their kind where they
+  enter (`crud/create`); the swarm's schema repository with its lookup
+  db, common to every node, replicated lazily.
+- **AVRO containers in p2p** (the human: "I guess that AVRO containers
+  will be good data containers to use in p2p."): an AVRO object
+  container file carries its schema with its records, compressed, in
+  blocks: self-describing, as a bundle is. Proposed: a container of
+  mycelium's own (beside `mycelium-container-document`), for sets that
+  move between repositories (an export, a training set, a log's
+  archived segment). Inside a topic, a record in AVRO's single-object
+  encoding: built (`mycelium-value-avro`).
 - **Kafka:** streaming and high-volume data: records and topics. On
   Hypercore, a partition is a core, an offset a block index; no central
   broker, its functions taken on by peers.
@@ -38,6 +58,17 @@ From the bottom:
   (files, documents, any git object) the higher, side by side in a
   repository; an object may be generated from a change log of records,
   or exist in its own right. Built up as mycelium matures.
+- **Tables in Parquet files** (the human, 2026-11-21, for the model
+  work: "parquet files", "We should add it to the mycelium patterns to
+  be implemented (I think confluent iceberg is using it)"): record data
+  read as a table (a training or evaluation set, analytics over logs) in
+  columnar Parquet files. The topic stays the source: a table is
+  materialised from a topic up to an offset, as Confluent's Tableflow
+  materialises Kafka topics as Iceberg tables (Iceberg: a table a series
+  of snapshots, each a manifest of its Parquet files, read as it was at
+  any snapshot). On mycelium (proposed): the Parquet files objects in a
+  repository, a snapshot a commit with its manifest and the offsets it
+  was taken up to, the schema AVRO's carried into Parquet's.
 
 `mycelium-uri` and `mycelium-xpath` are the shared vocabulary across all
 four. On top sit the **repository paradigms**: the dev env, the test-run
@@ -52,6 +83,61 @@ Inside P2P the same needs are met by subscription and replication. The
 boundary is found, not assumed, once Hypercore is understood. Links over
 copies follow naturally from the cluster: a node holds links and loads
 lazily what it reads.
+
+## Connectivity
+
+Research, not done (2026-10-26): how nodes reach each other beyond one
+network, each option a probe, a phone on mobile data the hard case.
+
+- **Direct holepunching** between nodes over the public HyperDHT.
+- **A home node reachable from outside** (a public IP, a forwarded UDP
+  port, dynamic DNS), a private bootstrap and a blind relay. Fails under
+  CGNAT.
+- **A cheap VPS** in the same role, when the home connection cannot be
+  reached.
+- **Cloudflare at the edges only**: Tunnel and Access for remote reach of
+  a node's UI, Durable Objects as a WebSocket rendezvous, R2 for backups.
+  Cloudflare cannot host a peer: no UDP in Workers, no inbound UDP in
+  Containers, Spectrum's UDP for Enterprise only.
+
+Found so far: nodes on one network connect directly; a private DHT needs
+two persistent nodes; a cloud session cannot reach the public DHT, so a
+phone and a home node are tested from a local machine.
+
+## Private data
+
+Every application needs it: private instance repositories, replicated
+only between the owner's paired devices, encrypted, with an always-on
+blind peer for availability. Research, not done (2026-10-26):
+
+- **Holepunch's building blocks** checked against their current
+  documentation: keys and discovery keys, `encryptionKey`, the
+  Corestore's primary key, Hyperswarm's firewall, Autobase, blind
+  pairing, blind peers; where a device's primary key is kept (the OS
+  keystore, from Bare?).
+- **A probe**: a phone and a home node paired into one encrypted
+  instance repository, with a blind peer. Until storage is
+  Holepunch-based throughout, git with encryption (age or sops) fills
+  the gap.
+- **A cloud session's private data**: how it gets what it needs, and
+  whether an AI session can act as an operator.
+- **Post-quantum readiness**: Holepunch's stack is classical (Ed25519,
+  X25519), with no post-quantum plan found (2026-10-26); symmetric
+  encryption and hashing hold. The risk is harvest now, decrypt later
+  on key exchange. By default keys move out of band (pairing by QR or
+  locally). To check: whether sodium-native exposes libsodium 1.0.22's
+  ML-KEM768 or X-Wing; a post-quantum handshake inside a Hyperswarm
+  connection (the third-party `post-quantum-core` approach); WireGuard
+  with an out-of-band preshared key, or Rosenpass, between one's own
+  devices; SSH's hybrid ML-KEM for git; whether Bare's TLS negotiates
+  X25519MLKEM768 for a node's UI.
+
+## Devices
+
+A full peer on every device, the phone included (2026-10-26): Bare in an
+app, or Termux (a Termux probe agreed for later); a node's git store and
+its local UI on the phone; a real phone in the test loop, its execution
+data read like any node's.
 
 ## Values
 
@@ -159,9 +245,9 @@ depends on nothing outside itself.
 - **`haiccing`: projects**, run with HAICC's tools. Demo projects first
   (`demo-liveness`, `demo-other-host`: a test cluster, a Splectral install
   with its components, a scenario), deployed with `haicc-deployment` and
-  `haicc-reconcile`. A development repository moves there only once the
-  project tool can be used: today's, this one included, are manual
-  collaboration, not structured by tooling, and stay where they are.
+  `haicc-reconcile`. Where packages are built moves there only once the
+  project tool can be used: today's places are manual collaboration, not
+  structured by tooling, and stay where they are.
 
 - **`pear-full-square`: the p2p infrastructure.** The p2p series, p2p-git,
   mycelium on the p2p layer, the node and its managers, and the Splectral
@@ -237,6 +323,13 @@ layer as cascading click and runs.
 Discussed with the human, 2026-11-13: a direction for the distant horizon.
 What the human said is stated as it is; what is marked proposed or open is
 not agreed. The practicalities are designed when the work reaches it.
+
+- **Pipelines kept with their data** (the human, 2026-11-21): "this
+  pattern may become a general pattern: have the pipeline(s) that
+  produces data associated with the data structures (mycelium repos)
+  themselves. But that is for later." Its first case: a how-to, an
+  install on the workbench whose runner produces its report from its
+  own records.
 
 ### The pipeline engine
 
@@ -463,20 +556,21 @@ phase; scheduled, it leaves the vision):
 The human, 2026-11-13 to 2026-11-15. What was built of it: the static
 side as the `info` protocol (a package's pages read by keywords), the
 how-tos as pages in the packages, read with `info`; their direction,
-runnable how-tos, is `base-docs-hdlc`'s ("Working demos"). The rest is
-direction.
+runnable how-tos, is `base-docs-hdlc`'s ("Working demos"). Built too
+(2026-11-20, 2026-11-21): the flag unit (`mrepo-base-request`,
+`flags/`); dynamic help, `--flags help` on a command answered by
+`help/annotate` where it would run (`base-package-help`); feedback on a
+command, `--flags feedback <text>` recorded by `haici/feedback`
+(`base-package-haici`), the request log its store; both answered in
+natural language, the record with `--raw`. The rest is direction.
 
 - **Three kinds of help** (settled): static help, about the packages'
   composition, design and decisions, complete; dynamic help, a full
   command described in context; and the how-tos, "very important": "the
   entry point to scope an activity on the platform", "what do you want to
   do plus how-to options".
-- **Dynamic help** (ours, proposed): a full command with `--help`
-  answered with its action's documentation and the check where it stands
-  (active here, its arguments right), nothing executed; the how-tos that
-  use it.
-- **`haici`, human AI continuous improvement** (settled): it starts from
-  the request log, "the one place that has all the information", parsed
+- **`haici`, human AI continuous improvement** (settled; its first
+  action, `feedback`, built): it starts from the request log, "the one place that has all the information", parsed
   into its sections (metrics, warnings and errors, audit, the use of the
   protocols, what was asked of help and not found); learning simply
   first, sophistication built up. Its findings are rooted in the package
@@ -490,9 +584,6 @@ direction.
   install and the activity, finds it and does it; an action documented
   and not coded run by headless Claude with its README as its contract,
   until code replaces it.
-- **Feedback on a command** (settled, with "a proper flag handling
-  unit"): a flag that rewrites a command into `haici`'s feedback command,
-  run where the command would have run, the command itself not run.
 
 ## Queries across links
 
@@ -544,6 +635,62 @@ it is; what is marked ours is not agreed.
   external API, the help flag answered in the request's context, AI
   enhanced help as its third stage) and HAICC, human–AI creative
   collaboration (above). The howto is new: not designed.
+
+## Model shaping
+
+Discussed with the human, 2026-11-20. What the human said is stated as
+it is; the rest is ours, put to the human.
+
+- **The direction** (the human): "I would like to use smallish open
+  models tuned on specific that I am sure we can apply." "The more AI
+  autonomy we can have the better. Small local models that take a set
+  of specific task out of the main loop are very useful and once we
+  have the p2p swarms these can run at specific side on specific
+  platform but used throughout the swarm." It should determine the
+  roadmap's priorities.
+- **The first: `hc` as haicc's operator** (agreed, 2026-11-20): a small
+  model that turns an intention into `haicc` commands and continuation
+  scripts, explains them, and works the help and the how-tos; exact on
+  commands rather than broad. Its slots: `howto/plan` and
+  `howto/explore` (`help-mvp`), headless Claude their placeholder.
+- **Shaping, not building** (ours): an open model's weights taken as
+  they are, tuned (an adapter) for one task; what we own is the data,
+  its lineage and the evaluation, not the training.
+- **What mycelium brings** (ours): its aim fits the data side of it.
+  - The raw material in topics, records with offsets: a slice of it
+    ("up to offset N") is exact and can be taken again.
+  - The examples typed (AVRO: an instruction and its answer, a
+    preference, a trace of commands, an evaluation item), validated as
+    they enter (`myctral`).
+  - A set made by a pipeline (`myctrans`): filtered, deduplicated,
+    scrubbed, formatted, split, a larger model's answers taken in where
+    allowed; run again whenever its input moves.
+  - Reviewed by a person in Splectral: each choice a record.
+  - A set released as a commit with its manifest and hashes; a model's
+    record names the set, by commit and offsets, it was shaped on.
+  - `haici` the loop: feedback on commands becomes candidate examples,
+    the next adapter, new traces.
+  - The runnable how-tos, each step with what it answers, an
+    evaluation set as they are.
+- **Placed in the swarm, used throughout it** (the human, above): a
+  model a component on the node that has the platform for it (its GPU,
+  its runtime), asked from any node by a request; its weights and
+  adapters objects on Hyperdrive, replicated. One base model, several
+  small adapters, each a task.
+- **Hardware, grown into** (the human, 2026-11-20): "we are not in a
+  hurry and probably can work with platforms that other discard. So we
+  may get a good second hand price. I want to evolve into it, So start
+  small and move up gradually with initial buys still taking part in
+  the work load." What follows (ours): a swarm of unequal nodes, each
+  taking the work its hardware suits: an older GPU runs the small
+  models and the evaluations, a bigger one, bought later, shapes them;
+  a node's capacity is part of what places a model on it.
+- **Kept apart** (ours): the training itself, a job outside haicc's
+  runtime (its own stack), given a frozen export of a set and giving
+  back an adapter and its metrics as records; the evaluation items in
+  their own topics, never in a training set; each record's consent and
+  licence in its headers; a larger model as teacher only where its
+  terms allow its answers to be trained on.
 
 ## Continuations
 
