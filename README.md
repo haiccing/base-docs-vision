@@ -24,6 +24,26 @@ From the bottom:
   one of the main components.
 - **AVRO:** objects become data structures, with schemas and typed values.
   From here up, a URI names a typed value, not stored bytes.
+- **One type system, an encoding per storage** (the team, 2026-11-21;
+  the human: "those JSON document can then have their avro schema, no?"):
+  the schema is the type; a document in git stays JSON, a record in a
+  topic AVRO's binary, a table Parquet's columns, all typed by the same
+  schema. A node's kind names its schema. The shapes JSON keeps to get
+  there: `base-docs-uri`, "Data shapes". Built: the encoding, the
+  install's registry, packages carrying their schemas
+  (`mycelium-value-avro`; `base-docs-package`, "Schemas"). Next: the
+  kinds' schemas (a swarm's node, the `howtos` namespace, a lookup db
+  entry, a trace), documents validated against their kind where they
+  enter (`crud/create`); the swarm's schema repository with its lookup
+  db, common to every node, replicated lazily.
+- **AVRO containers in p2p** (the human: "I guess that AVRO containers
+  will be good data containers to use in p2p."): an AVRO object
+  container file carries its schema with its records, compressed, in
+  blocks: self-describing, as a bundle is. Proposed: a container of
+  mycelium's own (beside `mycelium-container-document`), for sets that
+  move between repositories (an export, a training set, a log's
+  archived segment). Inside a topic, a record in AVRO's single-object
+  encoding: built (`mycelium-value-avro`).
 - **Kafka:** streaming and high-volume data: records and topics. On
   Hypercore, a partition is a core, an offset a block index; no central
   broker, its functions taken on by peers.
@@ -38,6 +58,17 @@ From the bottom:
   (files, documents, any git object) the higher, side by side in a
   repository; an object may be generated from a change log of records,
   or exist in its own right. Built up as mycelium matures.
+- **Tables in Parquet files** (the human, 2026-11-21, for the model
+  work: "parquet files", "We should add it to the mycelium patterns to
+  be implemented (I think confluent iceberg is using it)"): record data
+  read as a table (a training or evaluation set, analytics over logs) in
+  columnar Parquet files. The topic stays the source: a table is
+  materialised from a topic up to an offset, as Confluent's Tableflow
+  materialises Kafka topics as Iceberg tables (Iceberg: a table a series
+  of snapshots, each a manifest of its Parquet files, read as it was at
+  any snapshot). On mycelium (proposed): the Parquet files objects in a
+  repository, a snapshot a commit with its manifest and the offsets it
+  was taken up to, the schema AVRO's carried into Parquet's.
 
 `mycelium-uri` and `mycelium-xpath` are the shared vocabulary across all
 four. On top sit the **repository paradigms**: the dev env, the test-run
@@ -292,6 +323,13 @@ layer as cascading click and runs.
 Discussed with the human, 2026-11-13: a direction for the distant horizon.
 What the human said is stated as it is; what is marked proposed or open is
 not agreed. The practicalities are designed when the work reaches it.
+
+- **Pipelines kept with their data** (the human, 2026-11-21): "this
+  pattern may become a general pattern: have the pipeline(s) that
+  produces data associated with the data structures (mycelium repos)
+  themselves. But that is for later." Its first case: a how-to, an
+  install on the workbench whose runner produces its report from its
+  own records.
 
 ### The pipeline engine
 
