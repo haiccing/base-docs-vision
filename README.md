@@ -211,6 +211,19 @@ built; what is built: `base-docs-avro`.
 - **Across a family's boundary, import and export** (the human,
   2026-11-21: "A new family would mean import/export across a
   boundary"): data from another family mapped and validated there.
+- **Attachments in a side topic of `request/done`** (the human,
+  2026-11-26: "Attachments are probably best catered for with a side
+  topic of request done?"): an attachment's value kept beside the
+  request history, under the request's offset, each value with its own
+  type; the request holds its name, its type and where it is.
+- **A request sent on is linked, not copied** (the human, 2026-11-26:
+  "it is in request/done elsewhere and the info does not need to be
+  duplicated, but request should be linked"): its identity the mrepo's
+  unique URI and its offset there, no guid; a trace through a chain,
+  later, a leaf of the record's header tree.
+- **XPath's queries logged in a structure of their own**, optionally
+  (the human, 2026-11-26): the physical log, back with xpath's own type
+  when xpath is brought to the request.
 - **Types made by an install**, later (the human, 2026-11-25: "data
   research, greater AI autonomy and the system is used to explore
   before making changes"): two origins in the registry, from packages
@@ -375,6 +388,7 @@ built):
   GUID, removed once taken), made its realm; the runtime committing any
   realm's folders. Not built: `myctral`'s and `myctrans`'s realms; the
   RPC server.
+
 
 ## Solutions
 

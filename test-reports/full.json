@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-docs-vision",
-  "content": "b7c3016796d35f41c4804bee06147a0701b82727ae6ed5eed5ff508bb26d00bc",
+  "content": "97ef91ac67d160339b6bc4dba9f3910cb30a5b1953d720a935139c5fe225109c",
   "bare": "v1.36.0",
-  "date": "2026-11-26T11:05:54.415Z",
+  "date": "2026-11-26T23:20:27.509Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -79,8 +79,8 @@
         "total": 11
       },
       "asserts": {
-        "passed": 92,
-        "total": 92
+        "passed": 94,
+        "total": 94
       },
       "failures": []
     },
