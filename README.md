@@ -29,13 +29,14 @@ From the bottom:
   the schema is the type; a document in git stays JSON, a record in a
   topic AVRO's binary, a table Parquet's columns, all typed by the same
   schema. A node's kind names its schema. The shapes JSON keeps to get
-  there: `base-docs-avro`, "Data shapes". Built: the encoding, the
-  install's registry, packages carrying their schemas
-  (`mycelium-value-avro`; `base-docs-avro`, "In a package"). Next: the
-  kinds' schemas (a swarm's node, the `howtos` namespace, a lookup db
-  entry, a trace), documents validated against their kind where they
-  enter (`crud/create`); the registry, the `avro` package and layer:
-  "Type system".
+  there: `base-docs-avro`, "Data shapes". Built: the encoding
+  (`mycelium-value-avro`), packages carrying their types, the schema
+  registry as a component, the `avro` layer in every mrepo
+  (`base-docs-avro`, "In a package"; "Type system", "Solutions"). Next:
+  the kinds' schemas (a swarm's node, the `howtos` namespace, a lookup
+  db entry, a trace), documents validated against their kind where they
+  enter (`crud/create`); a type asked of the registry; the `avro`
+  package: "Type system".
 - **AVRO containers in p2p** (the human: "I guess that AVRO containers
   will be good data containers to use in p2p."): an AVRO object
   container file carries its schema with its records, compressed, in
@@ -78,22 +79,30 @@ sync belong to the paradigms that use them.
 
 ## Type system
 
-AVRO as the data contracts, agreed with the human (2026-11-25), not
-built; what is built: `base-docs-avro`.
+AVRO as the data contracts, agreed with the human (2026-11-25); built
+in part: `base-docs-avro`, and the boot's part, "Solutions".
 
 - **One name, avro** (the human: "I think it should be one name, schema
   or avro"): the docs, the modules, the protocols, the layer.
 - **The registry, a component**: `base-component-avro-registry`,
-  standalone, its protocol `avro-registry` (`types`, `variants`,
-  `versions`, `get`); every core type and variant across the source
+  standalone, its protocol `avro-registry` (built: `load`, `types`,
+  `get`, ours to choose: the human, 2026-11-27, "You decide what you
+  need to do the schema enablement"; `variants` and `versions` later);
+  every core type across the source
   packages, as the docs are (the human: "global registry is a registry
   across all source packages (same as docs)"). Its module
-  `mrepo-base-avro-registry`.
-- **A fixture of every install**, the first mounted after the warm
-  boot ("Solutions", the boot).
-- **The install's folder index kept**: the schemas by fingerprint in the
-  store, written as packages are placed, the warm boot's; the registry
-  component on top of it, its index.
+  `mrepo-base-avro-registry`. **Its type data is in its `main`, its
+  visible state** (the human, 2026-11-27: "the schema registry holds
+  the type data in main, it is its visible state"): a type at its URI
+  there. Its own `avro` layer is what every mrepo's is, its register of
+  what it uses itself.
+- **A fixture of every install**, the first deployed by the boot
+  mrepo, at a fixed position, `local/avro-registry` ("Solutions", the
+  boot).
+- **No folder index in the store**: the first build kept the schemas
+  by fingerprint in the install's store, written as packages were
+  placed; nothing writes it any more (`base-docs-avro`, "The
+  registry"). The registry's type data is its `main`'s.
 - **The data side, a package**: `base-package-avro`, its protocol `avro`
   (`validate`, `read`, `write`, `is-like`), in every install, the
   registry its prerequisite (the human: "the registry component is a
@@ -101,25 +110,75 @@ built; what is built: `base-docs-avro`.
   `mrepo-base-avro`.
 - **An `avro` layer in every mrepo**: its register, what is in use and
   where (the human: "we need a variant register to tell us what is 'in
-  use', and it makes sense to have that per mrepo"), its folders
-  mirroring the mrepo's layers so it can cover the whole structure. A
-  position's variant is named by the package, the in-repo URI and the
-  core type, its schema stored under that name
-  (`avro/request/done/request.avsc`).
-- **The registry linked into it**, at commissioning (the human: "I
-  propose to link the registry into the avro layer"; "The commissioning
-  step would be the perfect place"): the mrepo's `avro` layer links into
-  the registry's `avro` layer, its metadata world, not the visible data
-  state (the human: "the link points into the metadata worlds of the
-  registry, not the visible data state world. Our layers go beyond
-  config."). A link stays within its layer; read through it, by XPath, a
-  hop like any.
+  use', and it makes sense to have that per mrepo"; 2026-11-27: "the
+  types and variants in use by the repo"). Three base folders (the
+  human, 2026-11-27: "I propose three base folders: registry, types,
+  variants. The types holds the type by org/package/type and the
+  variants by [layer]/[folders] position"): `avro/registry/`, the link
+  to the schema registry; `avro/types/<org>/<package>/<name>.avsc`, the
+  types the mrepo holds; `avro/variants/<layer>/<folders>/`, a variant
+  where it is in use, its folders mirroring the mrepo's layers
+  (`avro/variants/request/done/request.avsc`). Dynamic (the human: "that
+  layer has to be dynamic"): filled as the mrepo works, from the
+  registry, not laid out from its packages; the one exception the
+  runtime's three essential types ("Solutions", "There is always
+  bootstrapping"). Local to the machine, a cache (the human: "local to
+  the machine, atomic not needed I think because it is basically a cache
+  layer"): never replicated, rebuilt from the registry.
+- **The registry, the authoritative point for schemas** (the human,
+  2026-11-27: "The schema registry will get additional responsibilities
+  in future - like knowledge of type use, variants - so build it out as
+  the authoritive point for schemas"): what an mrepo holds of types it
+  was given by the registry; knowledge of type use and of variants is
+  the registry's to gather, later.
+- **The registry linked into it** (the human: "I propose to link the
+  registry into the avro layer"), for system access (the human,
+  2026-11-27: "system access here means internal processing business of
+  the repo, and communicating where needed"; "the schema registry is
+  linked into the avro layer so a missing type (or any other schema
+  registry query) can be submitted through the link"): how an mrepo's
+  own processing reaches the registry, from anywhere, without having it
+  in its `main`. Rolled out by a package's config, laid in as the mrepo
+  is deployed (the human: "I think a package config rolls out the
+  link"; "Doesn't deploy create the mrepo layer config?"); the same in
+  every mrepo, the registry's position fixed.
+- **A type asked of the registry by a request** (the human,
+  2026-11-27, of a request, direct folder access, or a socket and later
+  an RPC server: "My preference would be first or last as it preserves
+  'functionality'"): to the registry's own action, `avro-registry/get`,
+  through that link; the registry answers, checks and logs. Never
+  direct folder access. Asked once a type an mrepo, kept in its `avro`
+  layer, so its weight matters little; an RPC server in front of it
+  later, the asker's two calls the same ("Request realms"). Its answer
+  carries the schema as an attachment, its content as bytes (below).
 - **A fingerprint's schema cached for good**: it never changes; asked
-  of the registry once a process.
-- **The modules**: `mycelium-avro`, the schemas whatever the encoding
-  (types, names, fingerprints, validation, is and is-like; JSON kept in
-  AVRO's shapes is typed by them too); `mycelium-value-avro`, AVRO's
-  binary, a value, on it.
+  of the registry once, kept in the mrepo's `avro` layer ("Solutions",
+  the boot).
+- **The essential types are not asked**: the runtime package's own,
+  pushed into the `avro` layer by its config at deploy ("Solutions",
+  "There is always bootstrapping").
+- **The modules**: `mycelium-avro`, the schema concern only, whatever
+  the encoding (types, names, fingerprints, validation, is and is-like,
+  logical types; JSON kept in AVRO's shapes is typed by them too): it
+  encodes nothing. `mycelium-value`, the simple value transformations
+  (the human, 2026-11-27: "why not mycelium-value for the simple value
+  transformation, and the more complex ones can have their own
+  module?"): a value to bytes and back by a handler, an extension, an
+  encode and a decode, what a storage container is given; JSON, and
+  AVRO's binary by a type, plain within an install, its fingerprint in
+  front where bytes cross between installs or are kept over time. A
+  module of its own only for a transformation that brings its own
+  machinery (Parquet, an AVRO container file). Not a module a value
+  type (the human: "is it really necessary to have a module for each
+  value type?"): `mycelium-value-json` and the first build's
+  `mycelium-value-avro` go into it as what uses them is brought over.
+  The storage containers the same way (the human, 2026-11-27: "simple
+  ones together, complex ones in their own module"): one
+  `mycelium-container` for the simple ones, a folder of documents and a
+  stream of records, each given a handler; `mycelium-container-document`
+  holds both today and is renamed into it when the request history
+  moves to AVRO containers, not before; a container that brings its own
+  machinery (an AVRO container file, a bundle) a module of its own.
 - **Replicated**: on a swarm, the registry at the master, replicated to
   the nodes; a node also from its sources, and a swarm managed by a
   local host replicating even its master from the host (the human:
@@ -134,8 +193,11 @@ built; what is built: `base-docs-avro`.
   position reads under its own.
 - **A package self-contained, collated upward** (the human, 2026-11-21:
   "we need self-containment for the packages, so it needs to contain
-  sufficient schema information"): its types sealed with it (built),
-  the mrepo's register collated at deploy from its packages.
+  sufficient schema information"): its types sealed with it (built);
+  collated by the schema registry, from the packages in the install's
+  store. An mrepo's own register is not collated from its packages at
+  deploy (written so before): it is dynamic, filled from the registry,
+  but for the runtime's three essential types.
 - **Who declares what**: the runtime package the envelope, the request
   and the attachment, each package what it keeps and what its actions
   attach, the registry component its own entry: a type declared by the
@@ -211,11 +273,51 @@ built; what is built: `base-docs-avro`.
 - **Across a family's boundary, import and export** (the human,
   2026-11-21: "A new family would mean import/export across a
   boundary"): data from another family mapped and validated there.
-- **Attachments in a side topic of `request/done`** (the human,
-  2026-11-26: "Attachments are probably best catered for with a side
-  topic of request done?"): an attachment's value kept beside the
-  request history, under the request's offset, each value with its own
-  type; the request holds its name, its type and where it is.
+- **An attachment embedded, a wrapper carrying its content as bytes**
+  (the human, 2026-11-27: "I think we should embed with an attachment
+  wrapper type"; "what about a wrapper that gives the schema and the
+  attachment itself as bytes, then no variant is necessary"): one fixed
+  type, the attachment: what it is, said; its content's type, by URI;
+  its content, AVRO's binary of the value by that type; or where its
+  value is, when it is not carried. A request is checked whole,
+  nothing set aside; an mrepo that passes an answer on carries the
+  bytes and needs nothing of the content's type. In JSON and in memory
+  the bytes are base64 text (the human: "and we probably want base64
+  encoding"), a logical type of the engine's, as a time is ISO 8601
+  text. Before, 2026-11-26: a side topic of `request/done` for the
+  values ("Attachments are probably best catered for with a side topic
+  of request done?"); not built, the history's move to AVRO containers
+  the place to take it up. A large attachment, pointed to and picked
+  up by a continuation in the answer (the human: "if the response has
+  a continuation to pick up the attachment, wouldn't that work?"):
+  later, when there is one.
+- **A type's URI is unique within an install** (the human, 2026-11-27:
+  "the URI should be unique (within a specific install). We can do
+  fingerprints for evolutions over time, and across different installs,
+  but for a specific deployment the URI should be unique"): it names
+  one schema there, the registry refusing another under it. So content
+  as bytes is read by the type its URI names; the wrapper carries no
+  fingerprint. A fingerprint is for a schema's evolution over time and
+  for what crosses between installs.
+- **Every type by a URI, AVRO's own too** (the human, 2026-11-27:
+  "Wouldn't we have an AVRO URI type?"): a primitive is named by a URI
+  in a namespace of AVRO's own (`avro/string`), held by every mrepo
+  without asking; an attachment's `type` is always a URI.
+- **Encoding and decoding under the hood** (the human, 2026-11-27: "it
+  should be 'under the hood', seamless. I think it is part of standard
+  transformation. We'll have more of that kind coming. Command convert
+  in readable from as needed"): a standard transformation of the
+  platform's own processing; an action hands over a value and is given
+  a value, never bytes; what shows an answer to a reader converts it
+  into a readable form as needed.
+- **Checked at the boundary, trusted inside** (the human, 2026-11-27:
+  "why is a check needed, we are in a trusted environment"): what comes
+  into an mrepo from outside is checked at its inbox; an answer an
+  mrepo collects from another of its install is taken as it is.
+- **What is attached is not also said** (the human, 2026-11-27, of a
+  schema in the registry's answer: "it shouldn't have been in the
+  response anyway"): the message says what it is, the data is the
+  attachment's.
 - **A request sent on is linked, not copied** (the human, 2026-11-26:
   "it is in request/done elsewhere and the info does not need to be
   duplicated, but request should be linked"): its identity the mrepo's
@@ -412,33 +514,59 @@ The naming (the human, 2026-11-12; settled, not built):
   switch.
 
 The boot, its sequence and its fixtures (the human, 2026-11-25 and
-2026-11-26; agreed, not built but the warm boot's package):
+2026-11-26, reviewed 2026-11-27; built as far as "Built", below, says):
 
 - **A proper boot-up sequence** (the human: "I like a proper boot up
-  sequence"):
-  1. the cold boot: the work folder sorted, the packages fetched into
-     the store;
-  2. the warm boot: the folder-based data put in place;
-  3. the schema registry: its mrepo built and started, up, its full
-     load, loaded;
-  4. the boot mrepo: built and started, the registry linked in it;
-  5. the mrepo registry: deployed, on the install's `mrepos/`;
-  6. the docs: deployed;
-  7. booted: every fixture's operational test passed;
-  8. a solution's install.
+  sequence"; as it stands after the collaborative reviews of the
+  registry's step, 2026-11-27):
+  1. the cold boot, the boot program: the work folder sorted, the
+     packages fetched into the store, the boot mrepo built, its runtime
+     started;
+  2. the schema registry: deployed by the boot mrepo in the normal way,
+     its commission its full load, loaded;
+  3. the mrepo registry: deployed, on the install's `mrepos/`;
+  4. the docs: deployed;
+  5. booted: every fixture's operational test passed;
+  6. a solution's install.
+- **No skeleton** (the human, 2026-11-27: "Do we still need the
+  skeleton? I don't think so"): a runtime holds its essential types in
+  its own package, so nothing has to be in place for the registry's
+  runtime to start. Before that the sequence had a warm boot step that
+  put the type data in place as folders and a skeleton schema registry
+  at the registry's position, taken over at its deploy (2026-11-26 and
+  earlier on 2026-11-27); both gone.
+- **There is always bootstrapping** (the human, 2026-11-27: "the line
+  in the vision is post boot / post runtime commissioning. There is
+  always going to be bootstrapping"): the essential types, what a
+  runtime checks a record at its inbox by (`record`, `request`,
+  `attachment`), are the runtime package's own, and it pushes them into
+  the mrepo's `avro` layer by its config as the mrepo is deployed (the
+  human: "I prefer that the runtime package pushes the types in the
+  avro layer by config during deploy"; "by config means, as defined by
+  the package: here the package has mrepo structure that is rolled out
+  at deploy time"): files in the runtime package's `mrepo/avro/types/`,
+  laid in as any of a package's structure is. Every mrepo, the boot's
+  and the registry's the same. An exception (the human: "The runtime three is
+  an exception for bootstrapping a deployment into action"): no other
+  package's types are laid in at deploy.
+- **Types in the mrepo's `avro` layer** (the human, 2026-11-27: "don't
+  forget the caching of types, in the avro layer of the mrepo (applies
+  to all mrepos)"; "the types and variants in use by the repo"): a
+  runtime checks by its own layer; a type that is not there yet it asks
+  of the registry, through the link in that layer, and what it is given
+  is cached there ("A requested type is cached in the avro layer"),
+  kept for good.
 - **Schema-less and schema-aware code disjoint** (the human: "Consider
   the schemaless and schema aware code disjoint / separate"): the boot
-  program and the warm boot schema-less, every mrepo schema-aware from
-  its first record.
+  program schema-less, every mrepo schema-aware from its first record.
 - **The boot is a program, not a runtime** (the human: "we are not
   running requests and the execute cycle"; "I prefer the boot runtime
-  within boot if possible"): steps 1 to 4 are the boot program's, in
-  `base-component-boot`, where it is today: folders, an mrepo laid out
-  and built, its packages placed, a process started and asked whether
-  it answers; no request, no execute cycle, no inbox, no protocol. So
-  there is one runtime, the runtime package upgraded in place; no frozen
-  one, no hand-over: the boot mrepo starts on it with the registry up,
-  schema-aware from its first record.
+  within boot if possible"): step 1 is the boot program's, in
+  `base-component-boot`: folders, an mrepo laid out and built, its
+  packages placed, a process started and asked whether it answers; no
+  request, no execute cycle, no inbox, no protocol. From there on the
+  boot mrepo's runtime, by its hooks. One runtime, the runtime package
+  upgraded in place; no frozen one, no hand-over.
 - **What the boot program shares**: `mycelium-git`, to write a
   repository; it stores bytes, typing is above it, so the migration does
   not reach it. Nothing of the request, execute or runtime modules: the
@@ -448,21 +576,25 @@ The boot, its sequence and its fixtures (the human, 2026-11-25 and
   stay JSON, with a schema. Request history will be stored in avro
   containers"): a command reaches a runtime, and an mrepo another, as a
   JSON record in its inbox, checked against `request`; the `haicc`
-  command is not changed. The request history in AVRO
+  command sends the same and shows what is attached in a readable
+  form. The request history in AVRO
   container files, their schema inside them.
 - **The warm boot** (the human: "a warm boot process/component that does
   not use schema and puts the folder based stuff in place and provides
   sufficient 'folder based' access functionality to boot-start the
-  proper schema registry"): a package in the boot mrepo,
-  `base-package-warm-boot`, built: the type files the placed packages
-  carry, copied as bytes into `<work>/avro/`, and the mrepos' folders
-  read; no dependencies. It lasts until the fixtures are up.
+  proper schema registry"): `base-package-warm-boot`, in the boot
+  mrepo. Its type files' part removed, not needed with no skeleton; what
+  is left is the install's mrepos read from their folders, for the mrepo
+  registry. No dependencies.
 - **The fixtures, proper components** (the human: "I think it is worth
   to give the registry a proper component. Then it is a full participant
   in the ecosystem"; "The schema registry, together with the docs
   repository, can be considered fixtures of any install"): the schema
   registry, the mrepo registry, the docs; each the usual packages and
-  its own, addressed, read, helped, logged and tested as any mrepo.
+  its own, addressed, read, helped, logged and tested as any mrepo. A
+  fixture has a fixed position, the same for everyone (the human,
+  2026-11-27: "The schema registry is a fixture - fixed position for
+  everyone"): the schema registry's, `local/avro-registry`.
 - **Upgraded per package, names kept** (the human: "I prefer to keep
   names, we do the schema upgrade per package, don't use non-migrated
   code"): a package made schema-aware in place, declaring its own types;
@@ -471,60 +603,75 @@ The boot, its sequence and its fixtures (the human, 2026-11-25 and
   `protocol`, `info`, `help`, `crud`, `haici`; `service` for the
   components that are service-managed, the registry not one).
 - **A single pathway** (the human: "I prefer a single pathway once the
-  schema aware code is running"): types come from the registry, always;
-  no second route through an mrepo's own packages, no fallback. The
-  registry alone starts from the folder; every other schema-aware mrepo
-  asks it from its first moment, the sequence having it loaded before
-  any starts; its own runtime asks it too, in its process. What a
-  runtime was told it keeps: a type never changes under its fingerprint.
-- **One codepath for schemas in the runtime; the warm boot mounts
-  enough of the registry** (the human, 2026-11-26: "Mount enough of the
-  schema registry to allows the schema registry component to start";
-  "We only want one codepath for schemas in the proper runtime"): the
-  runtime asks the registry for a type by its name, never its own
-  package; the types folder the warm boot puts in place is the
-  registry's first form, mounted before any runtime starts; the registry
-  component starts against it and takes it over; the runtime goes on
-  asking the same place. The skeleton is mounted where the registry
-  itself is (the human: "you will need to mount the skeleton schema
-  registry in the same location as the proper one. Then on deploy of the
-  schema registry component it should 'take over' that position and
-  seamlessly take over. It should then do the commissioning: building
-  the proper contents of the schema registry"): its mrepo's position,
-  `local/avro-registry`, its `avro` layer's folder. Built: the warm boot
-  mounting there, the runtime's way to a type reading there; the
-  take-over and its commissioning with the registry component. The
-  commissioning is also how the registry is refreshed while the platform
-  runs: run again, it adds what is missing, a package placed since among
-  them, and leaves the rest as it is.
+  schema aware code is running"): beyond its essential types, a type
+  comes from the registry, always; no second route through an mrepo's
+  own packages, no fallback. What an mrepo was given it keeps, in its
+  `avro` layer: a type never changes under its fingerprint.
+- **The registry's load** (the human: "It should then do the
+  commissioning: building the proper contents of the schema registry";
+  "we do a full load once it is up and running?"): its commission, as
+  it is deployed; every type file the install's placed packages carry,
+  read from the store, checked as a contract, committed into its
+  `main`. Strict (the human, 2026-11-27: "I propose to run strict.
+  There is no leniency on contracts."): a contract is a schema, named
+  by its URI, documented throughout, what it names known; one that is
+  not and nothing is loaded. Core types only (the human: "Variants
+  don't live here, and global visibility of variants is not in scope
+  here"). Repeatable, and how the registry is refreshed while the
+  platform runs: run again, it adds what is missing, a package placed
+  since among them, and leaves the rest as it is. A type changed under
+  a URI it holds is refused, said, nothing loaded (the human,
+  2026-11-27: "I am happy with refusal"); changed is another
+  fingerprint ("yes fingerprint, as that is what it is for"), its
+  descriptions alone edited the same schema, written again: a schema
+  never changes; a new
+  version beside the old comes with versions. A type is a file in its
+  `main`, `<org>/<package>/<name>.avsc`, while the file is its only
+  asset; a folder of its own when it has more (versions).
+- **Built** (2026-11-27): the `avro` layer in every mrepo, brought by
+  the runtime package with its three essential types; a runtime
+  checking by its own layer; the registry component,
+  `base-component-avro-registry`, deployed by the boot mrepo's `boot`
+  hook, its `avro-registry/load` from the store into its `main`,
+  strictly, a changed type refused. Not built: the link in the `avro`
+  layer and a runtime asking the registry for a type it does not hold
+  (attachments carry their content since 2026-11-27: the wrapper,
+  converted under the hood, `avro-registry/get` attaching its schema);
+  variants; the other fixtures; "booted".
+- **A boot hook that fails stops the runtime** (the human, 2026-11-27:
+  "bail out with failure, stop runtime"): nothing taken in, why written
+  beside its repository (`runtime.failed`), its process ended, exit 1.
+  What put it in place says so: the boot program waits for the boot
+  mrepo's hook and fails with it, a deploy fails with the child's. So a
+  type file that is no contract in the store, failing the registry's
+  load, fails the boot, said.
+- **Known: a commission does not hold intake back.** A runtime opens
+  its inbox once its `boot` hook is done, its protocols active by then;
+  its commission runs after, so a command from outside can be taken in
+  before the commission is finished (not the boot mrepo's case: it has
+  no commission, the registry's deploy is in its `boot` hook). Noted (the human, 2026-11-27: "take note of
+  it as known issue"), not changed.
 - **Not operational without it**: mrepos running go on with what they
   were given; nothing new starts, no new type is resolved. An essential
   component (the human).
 - **Repaired by a rebuild** (the human: "If boot is activates for
   'repair' I prefer a rebuild rather then a service managed approach"):
   no `service` in the registry component; its operational test failing,
-  the boot reruns the warm boot, deploys it afresh, its full load again.
-  Nothing lost: what it holds is derived from the packages in the store.
-- **A full load once it is up** (the human: "we do a full load once it
-  is up and running?"): the registry starts with what it needs to run,
-  then loads every type file in the folder; up and loaded two states;
-  the load repeatable, a package placed later loaded as a difference.
-  Its mrepo takes over what the boot left (the human: "the mrepo wrapper
-  around the registry ... can take care of the 'boot residues'"): the
-  types folder removed once loaded, recreated when the warm boot is run
-  again (the human: "type folder could be recreated if boot were to
-  rerun in warm form").
+  the boot deploys it afresh, its full load again. Nothing lost: what
+  it holds is derived from the packages in the store.
 - **Operational tests in the boot's packages** (the human: "the boot
   component packages should include test to validate them
   operationally"): each run in the live install, what "booted" waits
   for, and what the boot asks when it must know whether to intervene
   (the human: "a misbehaving schema registry would need boot
   intervention as it is an essential component").
-- **Folder first, an mrepo on top** (the human: "can we put an mrepo on
-  top of it later in the boot process and switch the 'folder access
-  mode' to 'mrepo access mode'?"): the folder the physical truth, the
-  mrepo its index, rebuildable from it; a local mrepo found by its path
-  in both modes. The mrepo registry: the install's `mrepos/` promoted
+- **Folder first, an mrepo on top**, the mrepo registry's (the human:
+  "can we put an mrepo on top of it later in the boot process and switch
+  the 'folder access mode' to 'mrepo access mode'?"): the folder the
+  physical truth, the mrepo its index, rebuildable from it; a local
+  mrepo found by its path in both modes. Not the schema registry's: its
+  truth is the packages in the store, its type data in its `main`. The
+  mrepo registry: the install's `mrepos/` promoted
   to a component on top of it; `rns` not part of it, a swarm's.
 - **`base-solution-boot`**: the solution that wraps it, the boot mrepo
   with its fixtures. A solution deployed after it (the workbench) links

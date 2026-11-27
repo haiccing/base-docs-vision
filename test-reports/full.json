@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-docs-vision",
-  "content": "97ef91ac67d160339b6bc4dba9f3910cb30a5b1953d720a935139c5fe225109c",
+  "content": "ed8d4462c88e4f1c709ba6a85dfedaebf6b009e492593a8ed01e3552ff79dc11",
   "bare": "v1.36.0",
-  "date": "2026-11-26T23:20:27.509Z",
+  "date": "2026-11-27T12:26:25.533Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -79,8 +79,8 @@
         "total": 11
       },
       "asserts": {
-        "passed": 94,
-        "total": 94
+        "passed": 93,
+        "total": 93
       },
       "failures": []
     },
@@ -166,12 +166,12 @@
       "unit": "/test/modules/pear-full-square/pkgm-base-check",
       "ok": true,
       "tests": {
-        "passed": 27,
-        "total": 27
+        "passed": 28,
+        "total": 28
       },
       "asserts": {
-        "passed": 94,
-        "total": 94
+        "passed": 98,
+        "total": 98
       },
       "failures": []
     }
