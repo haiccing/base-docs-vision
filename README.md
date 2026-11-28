@@ -15,6 +15,15 @@ where it is, and leaves the vision.
 
 ## Mycelium
 
+Mycelium is the data repository concept (the human, 2026-11-27:
+"mycelium is the data repository concept, starting from stream
+processing, data change records and XPath (logical/physical), AVRO as
+base layer and with the multiple paradigms built on top of it"): stream
+processing and data change records first; XPath over it, logical apart
+from physical; AVRO the base layer of its data; the paradigms (objects,
+documents, tables) built on top. The data repository plane and the
+processing plane are a functional split on it ("The four planes").
+
 From the bottom:
 
 - **Hypercore:** storage and replication. Hyperdrive, and the
@@ -55,6 +64,27 @@ From the bottom:
   Kafka's functionality and names, built basic and evolving into
   mycelium's p2p Kafka; state is built from topics, never written
   directly (`mycelium-topic`).
+- **Data change records, not events** (the human, 2026-11-27: "events
+  can be confusing, people mostly think of orchestration events rather
+  than data change events. That is why I favour data change records,
+  for the emphasis"): what streams is a record of what changed in the
+  data, immutable. "Event" only where the data change is clear from
+  its context (the human: "The use of the word events is ok if the
+  context of data change is clear"), never for orchestration.
+- **Data-driven processing** (the human, 2026-11-27: "data change
+  events/records and data patterns, not orchestration"): processing is
+  woken by data change records and by patterns in the data, never
+  orchestrated from outside; the direction of `myctrans` ("Pipelines").
+- **Lazy and functional** (the human, 2026-11-27: "just in time
+  processing, data structures (like request now, and XPath later) that
+  get completed through processing not 'responded to'. And there is the
+  standard lazy replication of p2p"): a request is completed by its
+  processing, not answered by a second message (built: one record
+  around a request, its `returned` filled in); an XPath result is
+  completed as it is read (built in part: its slices fetched as the
+  reading crosses them); processing done just in time, when what it
+  produces is asked for; a replica loading lazily what it reads
+  ("Data is local").
 - **Multi-paradigm data:** records in topics are the lower level, objects
   (files, documents, any git object) the higher, side by side in a
   repository; an object may be generated from a change log of records,
@@ -76,6 +106,31 @@ four. On top sit the **repository paradigms**: the dev env, the test-run
 instance, the module repository, data instance repositories. Each is its
 own set of rules and capabilities; the request flow, deploy, publish and
 sync belong to the paradigms that use them.
+
+## The four planes
+
+New, embryonic, developing (the human, 2026-11-27: "It identifies 4
+functional areas that each have their specific packages, server, and
+request planes. This is embryonic, but developing"):
+
+- **Administration**: managing the system, its installs, mrepos,
+  swarms and their lifecycle; haicc's own (`haiccing`), the platform
+  being built out now.
+- **The data repository**: the repository's internal functionality,
+  data validated, merged and committed (`myctral`, "Distributed
+  applications").
+- **Processing**: data transformation, pipelines run, driven by data
+  change records (`myctrans`, "Pipelines").
+- **Two planes on Mycelium** (the human: "The two planes -
+  organisations - is a functional split: data repository internal
+  functionality and data transformation functionality"): both built on
+  the Mycelium concept ("Mycelium"); their organisations public, their
+  development to start in due course.
+- **Interaction**: the boundary with people, agents and other systems
+  (`splectral`, SPLectral).
+- **Each its own**: its packages, its server, its request plane (a
+  request realm of its own: "Request realms"). The three platforms of
+  `base-docs-haicc`, "Platforms", with administration beside them.
 
 ## Type system
 
@@ -459,7 +514,7 @@ built):
   the separate layer has merits in terms of 'process separation'. We
   have two more 'platforms' on the way myctrans and myctral for
   mycelium repo stuff. I am starting to think that we'd do better
-  putting it in a layer."): Splectral's exchange with a component (a
+  putting it in a layer."): SPLectral's exchange with a component (a
   page asked, the data it needs, the page answered), then `myctral`'s
   and `myctrans`'s: `<realm>/inbox`, `<realm>/outbox`, laid in by the
   platform's package as any layer is. Managing the mrepo stays the
@@ -485,7 +540,7 @@ built):
   from its outbox: the sender's calls the same, local or not.
 - **Where it stands**: built, the `request` realm on streaming layers,
   every sender through the two calls (`mrepo-base-request`: `drop`,
-  `answered`). Next, with the log viewer redone: Splectral's exchange
+  `answered`). Next, with the log viewer redone: SPLectral's exchange
   with a component, today two folders beside its mrepo (a record by a
   GUID, removed once taken), made its realm; the runtime committing any
   realm's folders. Not built: `myctral`'s and `myctrans`'s realms; the
@@ -701,7 +756,7 @@ What haicc is for (the human, 2026-11-12):
   haicc's own concern.
 
 Superseded since: that the haicc mrepo is the only one with the boot
-protocol (the boot mrepo, the host and Splectral all deploy), and the web
+protocol (the boot mrepo, the host and SPLectral all deploy), and the web
 of haicc mrepos proxying into a node's container (a node in a container
 is a pair, on its own install: `base-docs-haicc`, "pair").
 
@@ -709,25 +764,25 @@ is a pair, on its own install: `base-docs-haicc`, "pair").
 
 Agreed 2026-11-02. The layers: the p2p and language substrate, mycelium
 the repository layer, splectrum the language layer, haicc the project
-layer; Splectral for interaction alongside them. **One rule: engines (all
+layer; SPLectral for interaction alongside them. **One rule: engines (all
 code) in `pear-full-square`; what is made with an engine in its layer's
 organisation.** A module's prefix names its layer (`mycelium-`,
 `splectral-`, `haicc-`); the organisation says what kind of thing it is.
 Dependencies run one way: everything depends on `pear-full-square`, which
 depends on nothing outside itself.
 
-- **Splectrum's tool**: the language layer will have a tool of its own,
+- **SPLectrum's tool**: the language layer will have a tool of its own,
   its modules (engines) in `pear-full-square`; the `splectrum`
   organisation holds the language modules made with it.
 - **`haiccing`: projects**, run with HAICC's tools. Demo projects first
-  (`demo-liveness`, `demo-other-host`: a test cluster, a Splectral install
+  (`demo-liveness`, `demo-other-host`: a test cluster, a SPLectral install
   with its components, a scenario), deployed with `haicc-deployment` and
   `haicc-reconcile`. Where packages are built moves there only once the
   project tool can be used: today's places are manual collaboration, not
   structured by tooling, and stay where they are.
 
 - **`pear-full-square`: the p2p infrastructure.** The p2p series, p2p-git,
-  mycelium on the p2p layer, the node and its managers, and the Splectral
+  mycelium on the p2p layer, the node and its managers, and the SPLectral
   platform's engine (`splectral-server`; the platform itself, made with
   it, is the haiccing package `base-package-splectral`).
 - **`myctral`: data repositories** (the human, 2026-11-18), the data
@@ -739,11 +794,11 @@ depends on nothing outside itself.
   transformation pillar: packages that transform, prepare changes and
   manage the processing. Each of the two builds up the core packages of
   its area, a natural separation of concerns.
-- **`splectral`: (interaction) components on the Splectral platform**, completely
+- **`splectral`: (interaction) components on the SPLectral platform**, completely
   agnostic of p2p: they work in the platform's abstract world (hosts,
   nodes, resources by URI, activity), as mycelium works with the p2p
   layer's abstractions.
-- **Splectral, the future vision** (the human, 2026-11-02): a platform for
+- **SPLectral, the future vision** (the human, 2026-11-02): a platform for
   multiple functional components that are part of a solution. Approached
   step by step. First feedback towards it, from the local run of the
   demos: a solution (the demo
@@ -785,7 +840,7 @@ layer as cascading click and runs.
 
 - Pear (Holepunch's runtime and platform for p2p applications: staged,
   seeded and released from a `pear://` link) comes in when versions are
-  fixed: released versions of Splectral and the tools, run from a link.
+  fixed: released versions of SPLectral and the tools, run from a link.
   Until then, everything runs from the development tree.
 - There is always a public component (Pear's platform, a first fetch), and
   air-gapping is possible: our swarms keep their own DHTs, and what is
@@ -858,7 +913,7 @@ works on a batch, not on one record).
 Agreed with the human, 2026-11-18 ("Your idea is spot on"), with the
 distributed applications (below): the pipeline engine is the core of
 `myctrans`, the transformation platform. A `myctrans` component is a
-pipeline; the platform deploys pipelines and runs them, as Splectral
+pipeline; the platform deploys pipelines and runs them, as SPLectral
 deploys and runs interaction components. It revises "Its state" and the
 end of a pipeline above: the pipeline's state is no longer a branch of the
 data's `main`.
@@ -967,7 +1022,7 @@ branch, one commit at the end, across mrepos.
 
 ## Distributed applications
 
-Discussed with the human, 2026-11-18, from the Splectral proof of
+Discussed with the human, 2026-11-18, from the SPLectral proof of
 concept: the direction distributed applications on p2p take, and how the
 packages for each responsibility are organised. Agreed as direction; the
 practicalities are designed when the work reaches them.
@@ -979,7 +1034,7 @@ practicalities are designed when the work reaches them.
   commands and records, install and lifecycle, the registry, routing.
 - **Interaction is the boundary with anything outside**: a person
   through a UI, an AI agent, another system, a device, a timer.
-  Splectral, the first platform, starts with components that issue
+  SPLectral, the first platform, starts with components that issue
   commands through its server, the terminal's equivalent.
 - **A central server and self-contained components.** The server
   installs a component and asks for its lifecycle with the same
@@ -1013,7 +1068,7 @@ practicalities are designed when the work reaches them.
 The order, not scheduled (each step designed before it is requested as a
 phase; scheduled, it leaves the vision):
 
-1. **Splectral, the terminal equivalent**: components that issue
+1. **SPLectral, the terminal equivalent**: components that issue
    commands through its server; the proof of concept's findings fixed.
 2. **A component deployed in two parts**: haicc creates the mrepo, the
    platform deploys the component on it; one install shape for every
@@ -1088,6 +1143,14 @@ settled, not built; the first phase, inside one mrepo, is
 Discussed with the human, 2026-11-15. What the human said is stated as
 it is; what is marked ours is not agreed.
 
+- **AI a component of the platform** (the human, 2026-11-27: "AI is
+  going to be an active, full life cycle, internal as well as external
+  component of the platform. Internal is self-contained, docs
+  included"): across the whole lifecycle, from a need to running
+  software; outside, driving the platform as a user does; inside, a
+  component of it, self-contained as every unit is, the documentation
+  it works from inside the install with it.
+
 - **The direction** (the human): "The beauty of haicc is that it will
   have custom help and howto tailored to each specific mrepo. That means
   that you only see what is there and the right version etc. I think this
@@ -1142,7 +1205,7 @@ it is; the rest is ours, put to the human.
   - A set made by a pipeline (`myctrans`): filtered, deduplicated,
     scrubbed, formatted, split, a larger model's answers taken in where
     allowed; run again whenever its input moves.
-  - Reviewed by a person in Splectral: each choice a record.
+  - Reviewed by a person in SPLectral: each choice a record.
   - A set released as a commit with its manifest and hashes; a model's
     record names the set, by commit and offsets, it was shaped on.
   - `haici` the loop: feedback on commands becomes candidate examples,
