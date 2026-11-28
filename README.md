@@ -196,7 +196,8 @@ in part: `base-docs-avro`, and the boot's part, "Solutions".
   to the schema registry; `avro/types/<org>/<package>/<name>.avsc`, the
   types the mrepo holds; `avro/variants/<layer>/<folders>/`, a variant
   where it is in use, its folders mirroring the mrepo's layers
-  (`avro/variants/request/done/request.avsc`). Dynamic (the human: "that
+  (`avro/variants/request/inbox`, `/outbox`, `/done`: the type in use
+  there by its URI, `base-docs-avro`, "Data shapes"). Dynamic (the human: "that
   layer has to be dynamic"): filled as the mrepo works, from the
   registry, not laid out from its packages; the one exception the
   runtime's three essential types ("Solutions", "There is always
@@ -211,8 +212,9 @@ in part: `base-docs-avro`, and the boot's part, "Solutions".
   variants laid into the `avro` layer at deploy, by a package's setup;
   the package that declares their core type in that package's own list,
   so its install is whole on its own. Not built: today only the runtime
-  package lays anything into the layer (the structure check refuses
-  any other), variants with it when they are built.
+  package lays types into the layer, and a package with a list its link
+  to the registry (the structure check refuses any other); variants
+  with it when they are built.
 - **The registry, the authoritative point for schemas** (the human,
   2026-11-27: "The schema registry will get additional responsibilities
   in future - like knowledge of type use, variants - so build it out as
@@ -229,7 +231,12 @@ in part: `base-docs-avro`, and the boot's part, "Solutions".
   in its `main`. Rolled out by a package's config, laid in as the mrepo
   is deployed (the human: "I think a package config rolls out the
   link"; "Doesn't deploy create the mrepo layer config?"); the same in
-  every mrepo, the registry's position fixed.
+  every mrepo but the registry, whose package carries none (the human,
+  2026-11-28: "All other packages do"; built in the working set's
+  packages, the parked ones as they are brought over), the registry's
+  position fixed.
+  Built (2026-11-28): `avro/registry/link.json`, the URI it points to;
+  not yet asked through.
 - **A type asked of the registry by a request** (the human,
   2026-11-27, of a request, direct folder access, or a socket and later
   an RPC server: "My preference would be first or last as it preserves
@@ -283,7 +290,7 @@ in part: `base-docs-avro`, and the boot's part, "Solutions".
   "we need self-containment for the packages, so it needs to contain
   sufficient schema information"): its types sealed with it (built);
   collated by the schema registry, from the packages in the install's
-  store. An mrepo's own register is not collated from its packages at
+  sources. An mrepo's own register is not collated from its packages at
   deploy (written so before): it is dynamic, filled from the registry,
   but for the runtime's three essential types.
 - **Who declares what**: the runtime package the envelope, the request
@@ -709,8 +716,10 @@ The boot, its sequence and its fixtures (the human, 2026-11-25 and
   not and nothing is loaded. Core types only (the human: "Variants
   don't live here, and global visibility of variants is not in scope
   here"). Repeatable, and how the registry is refreshed while the
-  platform runs: run again, it adds what is missing, a package placed
-  since among them, and leaves the rest as it is. A type changed under
+  platform runs: run again, it adds what is missing and leaves the rest
+  as it is (a folder linked after the boot is not among the sources:
+  the manifests are written at deploy; sources changing under a live
+  install not in scope). A type changed under
   a URI it holds is refused, said, nothing loaded (the human,
   2026-11-27: "I am happy with refusal"); changed is another
   fingerprint ("yes fingerprint, as that is what it is for"), its
@@ -723,10 +732,10 @@ The boot, its sequence and its fixtures (the human, 2026-11-25 and
   the runtime package with its three essential types; a runtime
   checking by its own layer; the registry component,
   `base-component-avro-registry`, deployed by the boot mrepo's `boot`
-  hook, its `avro-registry/load` from the store into its `main` (from
-  the sources instead: the next step's),
-  strictly, a changed type refused. Not built: the link in the `avro`
-  layer and a runtime asking the registry for a type it does not hold
+  hook, its `avro-registry/load` from the sources into its `main` (the
+  folders its packages manifest records; 2026-11-28), strictly, a
+  changed type refused; the link in the `avro` layer (2026-11-28). Not
+  built: a runtime asking the registry for a type it does not hold
   (attachments carry their content since 2026-11-27: the wrapper,
   converted under the hood, `avro-registry/get` attaching its schema);
   variants; the other fixtures; "booted".
@@ -735,7 +744,7 @@ The boot, its sequence and its fixtures (the human, 2026-11-25 and
   beside its repository (`runtime.failed`), its process ended, exit 1.
   What put it in place says so: the boot program waits for the boot
   mrepo's hook and fails with it, a deploy fails with the child's. So a
-  type file that is no contract in the store, failing the registry's
+  type file that is no contract in the sources, failing the registry's
   load, fails the boot, said.
 - **Known: a commission does not hold intake back.** A runtime opens
   its inbox once its `boot` hook is done, its protocols active by then;
@@ -750,7 +759,7 @@ The boot, its sequence and its fixtures (the human, 2026-11-25 and
   'repair' I prefer a rebuild rather then a service managed approach"):
   no `service` in the registry component; its operational test failing,
   the boot deploys it afresh, its full load again. Nothing lost: what
-  it holds is derived from the packages in the store.
+  it holds is derived from the packages in the sources.
 - **Operational tests in the boot's packages** (the human: "the boot
   component packages should include test to validate them
   operationally"): each run in the live install, what "booted" waits
@@ -762,7 +771,7 @@ The boot, its sequence and its fixtures (the human, 2026-11-25 and
   the 'folder access mode' to 'mrepo access mode'?"): the folder the
   physical truth, the mrepo its index, rebuildable from it; a local
   mrepo found by its path in both modes. Not the schema registry's: its
-  truth is the packages in the store, its type data in its `main`. The
+  truth is the packages in the sources, its type data in its `main`. The
   mrepo registry: the install's `mrepos/` promoted
   to a component on top of it; `rns` not part of it, a swarm's.
 - **`base-solution-boot`**: the solution that wraps it, the boot mrepo
