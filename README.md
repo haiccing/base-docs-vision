@@ -44,7 +44,7 @@ From the bottom:
   (`base-docs-avro`, "In a package"; "Type system", "Solutions"). Next:
   the kinds' schemas (a swarm's tree node, the `howtos` namespace, a lookup
   db entry, a trace), documents validated against their kind where they
-  enter (`crud/create`); a type asked of the registry; the `avro`
+  enter (`crud/create`); the `avro`
   package: "Type system".
 - **AVRO containers in p2p** (the human: "I guess that AVRO containers
   will be good data containers to use in p2p."): an AVRO object
@@ -104,7 +104,8 @@ From the bottom:
   a subrequest is done. However for any missing piece in the internals
   it becomes a wait in a function call execution"): a type requested of
   the registry is internal, awaited, the request never seeing it. The
-  mrepo waits meanwhile, one request at a time; parallel request
+  mrepo waits meanwhile, one request at a time (a job's request for a
+  type waits in the job, not the mrepo); parallel request
   threads later (the human: "Parallel request threads will be switched
   on at a later stage"); waiting shows an mrepo never calls itself
   while dealing internally with a request.
@@ -235,8 +236,9 @@ in part: `base-docs-avro`, and the boot's part, "Solutions".
   2026-11-28: "All other packages do"; built in the working set's
   packages, the parked ones as they are brought over), the registry's
   position fixed.
-  Built (2026-11-28): `avro/registry/link.json`, the URI it points to;
-  not yet asked through.
+  Built (2026-11-28): `avro/registry/link.json`, the URI it points to,
+  asked through where a value is written by a type the mrepo does not
+  hold (reading a value of such a type: not built yet).
 - **A type asked of the registry by a request** (the human,
   2026-11-27, of a request, direct folder access, or a socket and later
   an RPC server: "My preference would be first or last as it preserves
@@ -438,6 +440,26 @@ boundary is found, not assumed, once Hypercore is understood. Links over
 copies follow naturally from the cluster: a peer holds links and loads
 lazily what it reads.
 
+- **P2P patterns, not always remote members** (the human, 2026-11-28:
+  "the design patterns that we use geared towards a p2p approach does
+  not mean that everything always has to run on a swarm of remote
+  members. It should be possible to collocate the parts of our design on
+  a single server for instance and 'compact' it into a high performance
+  unit. I think using e.g. AVRO rpc should help us with that"): the
+  parts keep their contracts (requests, records, types) wherever they
+  run; collocated on one server, what crosses between them goes the
+  short way (in process, or by AVRO RPC, as the request realms foresee
+  an RPC server in front of an inbox), compacted into one high
+  performance unit; spread over a swarm, the p2p way. Where a part runs
+  is a deployment's choice, not the design's: the aim is designs
+  invariant to being highly remote or highly collocated, and it is the
+  decentralisation that makes them so (the human: "the p2p direction
+  has the aim to come up with designs that are invariant to being
+  highly remote or highly collocated. And I think it is the
+  decentralisation that does it"). Today one host already
+  holds a swarm and its peers, a dispatch on one machine a drop into
+  the peer's inbox folder; the compacting, AVRO RPC: not built.
+
 ## Connectivity
 
 Research, not done (2026-10-26): how peers reach each other beyond one
@@ -575,12 +597,12 @@ built):
   be seamlessly non-local"): a realm's inbox and outbox are its whole
   interface: a record in, its offset the confirmation; its response
   out, under that offset. A sender uses two calls for it, to drop and
-  to wait for the answer, and nothing else of a realm. An RPC server in
+  to wait for the completed request, and nothing else of a realm. An RPC server in
   front of a realm takes the same record from elsewhere and answers
   from its outbox: the sender's calls the same, local or not.
 - **Where it stands**: built, the `request` realm on streaming layers,
   every sender through the two calls (`mrepo-base-request`: `drop`,
-  `answered`). Next, with the log viewer redone: SPLectral's exchange
+  `completed`). Next, with the log viewer redone: SPLectral's exchange
   with a component, today two folders beside its mrepo (a record by a
   GUID, removed once taken), made its realm; the runtime committing any
   realm's folders. Not built: `myctral`'s and `myctrans`'s realms; the
@@ -734,11 +756,11 @@ The boot, its sequence and its fixtures (the human, 2026-11-25 and
   `base-component-avro-registry`, deployed by the boot mrepo's `boot`
   hook, its `avro-registry/load` from the sources into its `main` (the
   folders its packages manifest records; 2026-11-28), strictly, a
-  changed type refused; the link in the `avro` layer (2026-11-28). Not
-  built: a runtime asking the registry for a type it does not hold
-  (attachments carry their content since 2026-11-27: the wrapper,
-  converted under the hood, `avro-registry/get` attaching its schema);
-  variants; the other fixtures; "booted".
+  changed type refused; the link in the `avro` layer, and a runtime
+  requesting a type it needs and does not hold through it, where a
+  value is written (2026-11-28: `mrepo-base-runtime`, `request-type`;
+  its schema `avro-registry/get`'s attachment). Not built: reading a
+  value of a type not held; variants; the other fixtures; "booted".
 - **A boot hook that fails stops the runtime** (the human, 2026-11-27:
   "bail out with failure, stop runtime"): nothing taken in, why written
   beside its repository (`runtime.failed`), its process ended, exit 1.
@@ -753,8 +775,8 @@ The boot, its sequence and its fixtures (the human, 2026-11-25 and
   no commission, the registry's deploy is in its `boot` hook). Noted (the human, 2026-11-27: "take note of
   it as known issue"), not changed.
 - **Not operational without it**: mrepos running go on with what they
-  were given; nothing new starts, no new type is resolved. An essential
-  component (the human).
+  were given; a type not held is not resolved. An essential component
+  (the human).
 - **Repaired by a rebuild** (the human: "If boot is activates for
   'repair' I prefer a rebuild rather then a service managed approach"):
   no `service` in the registry component; its operational test failing,
@@ -854,6 +876,28 @@ depends on nothing outside itself.
   the mycelium p2p platform. What exists now as URI-expressed capabilities,
   together with AVRO (typed values named by URI), becomes a DSL platform:
   that is where splectrum lives.
+- **Language, the SPLectrum way** (the human, 2026-11-28: "languages
+  will anchor into the protocols. The protocols we are designing now are
+  the lowest level of language. Once we have enough of the platform
+  going we can bring meaning and sets of concepts into the mix, that
+  where language sits. It should/would allow us to express requirements
+  in language and then translate them in protocol actions, similar to
+  compiling a language. Very exciting area, but needs a pretty
+  autonomous platform first"): a protocol gives its generic action
+  names their meaning within a single concern, the lowest level;
+  meaning and sets of concepts above it; requirements in language
+  translated into protocol actions, as a language is compiled. Not
+  Mycelium's five languages (URI, XPath, AVRO, Git, Kafka), which are
+  the data fabric's.
+- **A computer architecture as a software platform on p2p** (the human:
+  "So in a way we now are setting up an equivalent to a computer
+  architecture (memory, processor, machine language) but as a software
+  platform on p2p. What we build now is the equivalent of the hardware,
+  and splectrum comes into play when we enter the equivalent of
+  software"): what is built now is the hardware's equivalent (the data
+  repository its memory, the runtime executing requests its processor,
+  the protocols its machine language: ours, the mapping); SPLectrum the
+  software's, when the platform is autonomous enough.
 - **HAICC, human–AI creative collaboration (in `splectrum`)**: the
   eventual tool for the whole cycle: ideas discussed, designed, requested,
   implemented, validated, released and deployed, with the records and the
