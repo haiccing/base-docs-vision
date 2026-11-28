@@ -42,7 +42,7 @@ From the bottom:
   (`mycelium-value-avro`), packages carrying their types, the schema
   registry as a component, the `avro` layer in every mrepo
   (`base-docs-avro`, "In a package"; "Type system", "Solutions"). Next:
-  the kinds' schemas (a swarm's node, the `howtos` namespace, a lookup
+  the kinds' schemas (a swarm's tree node, the `howtos` namespace, a lookup
   db entry, a trace), documents validated against their kind where they
   enter (`crud/create`); a type asked of the registry; the `avro`
   package: "Type system".
@@ -84,7 +84,30 @@ From the bottom:
   completed as it is read (built in part: its slices fetched as the
   reading crosses them); processing done just in time, when what it
   produces is asked for; a replica loading lazily what it reads
-  ("Data is local").
+  ("Data is local"). The request a functional piece of code (the human,
+  2026-11-28: "See the request as a functional piece of code and the
+  handing it over and receiving it back as the processing - from
+  'recipe' to actual value"): handed over and handed back completed,
+  not asked and answered.
+- **Synchronous request processing, by full state preservation** (the
+  human, 2026-11-28: "we have natural 'synchronous request processing'
+  by full state preservation of the main request --> this will become
+  an important feature for pipelines for instance"): a request that
+  needs another processed first keeps its whole state on its own
+  branch of `request/execute`, the request it handed over linked
+  there, and is processed again once that comes back completed; the
+  runtime free meanwhile. Built for a command sent on and a job waited
+  for; a pipeline's steps the same way ("Pipelines"). For what is
+  missing in the request's execution context, a subrequest; for what is
+  missing in the internals, a wait in the function call (the human,
+  2026-11-28: "For any missing piece in the request execution context,
+  a subrequest is done. However for any missing piece in the internals
+  it becomes a wait in a function call execution"): a type requested of
+  the registry is internal, awaited, the request never seeing it. The
+  mrepo waits meanwhile, one request at a time; parallel request
+  threads later (the human: "Parallel request threads will be switched
+  on at a later stage"); waiting shows an mrepo never calls itself
+  while dealing internally with a request.
 - **Multi-paradigm data:** records in topics are the lower level, objects
   (files, documents, any git object) the higher, side by side in a
   repository; an object may be generated from a change log of records,
@@ -180,6 +203,16 @@ in part: `base-docs-avro`, and the boot's part, "Solutions".
   bootstrapping"). Local to the machine, a cache (the human: "local to
   the machine, atomic not needed I think because it is basically a cache
   layer"): never replicated, rebuilt from the registry.
+- **A package that brings variants carries their type's package** (the
+  human, 2026-11-28: "when a package includes variants (in the avro
+  layer as part of the setup) then the package with the type
+  declaration must be in the package list of its own install. (Even
+  though it is a package that is normally included elsewhere)"):
+  variants laid into the `avro` layer at deploy, by a package's setup;
+  the package that declares their core type in that package's own list,
+  so its install is whole on its own. Not built: today only the runtime
+  package lays anything into the layer (the structure check refuses
+  any other), variants with it when they are built.
 - **The registry, the authoritative point for schemas** (the human,
   2026-11-27: "The schema registry will get additional responsibilities
   in future - like knowledge of type use, variants - so build it out as
@@ -235,7 +268,7 @@ in part: `base-docs-avro`, and the boot's part, "Solutions".
   moves to AVRO containers, not before; a container that brings its own
   machinery (an AVRO container file, a bundle) a module of its own.
 - **Replicated**: on a swarm, the registry at the master, replicated to
-  the nodes; a node also from its sources, and a swarm managed by a
+  the peers; a peer also from its sources, and a swarm managed by a
   local host replicating even its master from the host (the human:
   "These flows can be discussed later"). The replicating mode cascaded
   down from the installing manager (the human: "by triggering a
@@ -395,28 +428,28 @@ in part: `base-docs-avro`, and the boot's part, "Solutions".
 Fetch and push are the outside world's way: a client reaches a server.
 Inside P2P the same needs are met by subscription and replication. The
 boundary is found, not assumed, once Hypercore is understood. Links over
-copies follow naturally from the cluster: a node holds links and loads
+copies follow naturally from the cluster: a peer holds links and loads
 lazily what it reads.
 
 ## Connectivity
 
-Research, not done (2026-10-26): how nodes reach each other beyond one
+Research, not done (2026-10-26): how peers reach each other beyond one
 network, each option a probe, a phone on mobile data the hard case.
 
-- **Direct holepunching** between nodes over the public HyperDHT.
-- **A home node reachable from outside** (a public IP, a forwarded UDP
+- **Direct holepunching** between peers over the public HyperDHT.
+- **A home peer reachable from outside** (a public IP, a forwarded UDP
   port, dynamic DNS), a private bootstrap and a blind relay. Fails under
   CGNAT.
 - **A cheap VPS** in the same role, when the home connection cannot be
   reached.
 - **Cloudflare at the edges only**: Tunnel and Access for remote reach of
-  a node's UI, Durable Objects as a WebSocket rendezvous, R2 for backups.
+  a peer's UI, Durable Objects as a WebSocket rendezvous, R2 for backups.
   Cloudflare cannot host a peer: no UDP in Workers, no inbound UDP in
   Containers, Spectrum's UDP for Enterprise only.
 
-Found so far: nodes on one network connect directly; a private DHT needs
-two persistent nodes; a cloud session cannot reach the public DHT, so a
-phone and a home node are tested from a local machine.
+Found so far: peers on one network connect directly; a private DHT needs
+two persistent peers; a cloud session cannot reach the public DHT, so a
+phone and a home peer are tested from a local machine.
 
 ## Private data
 
@@ -429,7 +462,7 @@ blind peer for availability. Research, not done (2026-10-26):
   Corestore's primary key, Hyperswarm's firewall, Autobase, blind
   pairing, blind peers; where a device's primary key is kept (the OS
   keystore, from Bare?).
-- **A probe**: a phone and a home node paired into one encrypted
+- **A probe**: a phone and a home peer paired into one encrypted
   instance repository, with a blind peer. Until storage is
   Holepunch-based throughout, git with encryption (age or sops) fills
   the gap.
@@ -444,14 +477,14 @@ blind peer for availability. Research, not done (2026-10-26):
   connection (the third-party `post-quantum-core` approach); WireGuard
   with an out-of-band preshared key, or Rosenpass, between one's own
   devices; SSH's hybrid ML-KEM for git; whether Bare's TLS negotiates
-  X25519MLKEM768 for a node's UI.
+  X25519MLKEM768 for a peer's UI.
 
 ## Devices
 
 A full peer on every device, the phone included (2026-10-26): Bare in an
-app, or Termux (a Termux probe agreed for later); a node's git store and
+app, or Termux (a Termux probe agreed for later); a peer's git store and
 its local UI on the phone; a real phone in the test loop, its execution
-data read like any node's.
+data read like any peer's.
 
 ## Values
 
@@ -469,12 +502,12 @@ portable execution; the levels' structure, Pear below HAICC.
 - A package repository holds the bytes; everything else holds links.
   Towards a single code repository: run repositories stay self-contained
   by holding links the cluster resolves, so kept runs get small.
-- A seed node starts from a plain base with the runtime (Bare) only; a
+- A seed peer starts from a plain base with the runtime (Bare) only; a
   self-contained bootstrap repository sets it up. It is the first
-  always-on peer; later nodes need only the bootstrap repository and its
+  always-on peer; later peers need only the bootstrap repository and its
   key.
 - A cluster has a deployment repository, alive while the cluster runs:
-  what it is, its nodes, its state and its monitoring.
+  what it is, its peers, its state and its monitoring.
 
 ## Operators
 
@@ -665,8 +698,11 @@ The boot, its sequence and its fixtures (the human, 2026-11-25 and
 - **The registry's load** (the human: "It should then do the
   commissioning: building the proper contents of the schema registry";
   "we do a full load once it is up and running?"): its commission, as
-  it is deployed; every type file the install's placed packages carry,
-  read from the store, checked as a contract, committed into its
+  it is deployed; every type file the packages in the install's
+  sources carry (the human, 2026-11-28: "The schema registry is built
+  from the packages in sources, the packages that can be loaded, not
+  those loaded at a moment in time"; `base-docs-haicc`, "sources"),
+  checked as a contract, committed into its
   `main`. Strict (the human, 2026-11-27: "I propose to run strict.
   There is no leniency on contracts."): a contract is a schema, named
   by its URI, documented throughout, what it names known; one that is
@@ -687,7 +723,8 @@ The boot, its sequence and its fixtures (the human, 2026-11-25 and
   the runtime package with its three essential types; a runtime
   checking by its own layer; the registry component,
   `base-component-avro-registry`, deployed by the boot mrepo's `boot`
-  hook, its `avro-registry/load` from the store into its `main`,
+  hook, its `avro-registry/load` from the store into its `main` (from
+  the sources instead: the next step's),
   strictly, a changed type refused. Not built: the link in the `avro`
   layer and a runtime asking the registry for a type it does not hold
   (attachments carry their content since 2026-11-27: the wrapper,
@@ -757,7 +794,7 @@ What haicc is for (the human, 2026-11-12):
 
 Superseded since: that the haicc mrepo is the only one with the boot
 protocol (the boot mrepo, the host and SPLectral all deploy), and the web
-of haicc mrepos proxying into a node's container (a node in a container
+of haicc mrepos proxying into a peer's container (a peer in a container
 is a pair, on its own install: `base-docs-haicc`, "pair").
 
 ## Organisations
@@ -782,7 +819,7 @@ depends on nothing outside itself.
   structured by tooling, and stay where they are.
 
 - **`pear-full-square`: the p2p infrastructure.** The p2p series, p2p-git,
-  mycelium on the p2p layer, the node and its managers, and the SPLectral
+  mycelium on the p2p layer, the peer and its managers, and the SPLectral
   platform's engine (`splectral-server`; the platform itself, made with
   it, is the haiccing package `base-package-splectral`).
 - **`myctral`: data repositories** (the human, 2026-11-18), the data
@@ -796,7 +833,7 @@ depends on nothing outside itself.
   its area, a natural separation of concerns.
 - **`splectral`: (interaction) components on the SPLectral platform**, completely
   agnostic of p2p: they work in the platform's abstract world (hosts,
-  nodes, resources by URI, activity), as mycelium works with the p2p
+  peers, resources by URI, activity), as mycelium works with the p2p
   layer's abstractions.
 - **SPLectral, the future vision** (the human, 2026-11-02): a platform for
   multiple functional components that are part of a solution. Approached
@@ -815,8 +852,8 @@ depends on nothing outside itself.
   hand, made explicit and runnable, stage by stage. Its first module is
   the deployment stage, `haicc-reconcile`:
   declare what a module needs, check it, make it so.
-- **`p2p-propagate`**: later, a desired state (node types and their
-  configurations) carried across a swarm, each node reconciling its part.
+- **`p2p-propagate`**: later, a desired state (peer types and their
+  configurations) carried across a swarm, each peer reconciling its part.
 
 ## Authority
 
@@ -825,7 +862,7 @@ master) and the managers (the substrate: containers, networks, ...) is the
 current default, and the one implemented. It will be configurable: the
 human sees scenarios for other settings, for example a passive swarm whose
 configuration a host manages (the swarm cannot manage itself), or an (IoT)
-node in a swarm where the node or the swarm manages the OS. Not designed
+peer in a swarm where the peer or the swarm manages the OS. Not designed
 further yet.
 
 ## Packages
@@ -845,7 +882,7 @@ layer as cascading click and runs.
 - There is always a public component (Pear's platform, a first fetch), and
   air-gapping is possible: our swarms keep their own DHTs, and what is
   fetched once can be seeded on our own network.
-- Nodes keep getting their code by replication of the swarm's packages
+- Peers keep getting their code by replication of the swarm's packages
   repository, inside the swarm: that is mycelium's, and becomes the
   capability store.
 
@@ -990,14 +1027,14 @@ refusal or the pipeline's state discarded a rollback: "The core of
   source.
 - **Applications are designed in local data terms:** a classical
   distributed application is logically one central application, and
-  physically runs on each node that has signed into it. To design per
+  physically runs on each peer that has signed into it. To design per
   application: the order of writes (no single place where they arrive),
-  global constraints, authority (who is accepted as a writer; every node
+  global constraints, authority (who is accepted as a writer; every peer
   validating what it applies).
 - **The atomic commits of `main` come in handy here:** a replica is seen
   only at commit boundaries; a commit is the unit of change, one per
   pipeline request, and names what it was based on; a pipeline reads one
-  snapshot throughout. The atomicity is per node: combining two nodes'
+  snapshot throughout. The atomicity is per peer: combining two peers'
   `main` is a merge whose rule is the application's.
 
 ### Overlays, and distributed transactions
@@ -1080,7 +1117,7 @@ phase; scheduled, it leaves the vision):
    manages the processing.
 5. **An application repository** deploying the three platforms.
 6. **Distribution**: components as pairs in containers, then one
-   Hypercore per channel direction for a component on another node.
+   Hypercore per channel direction for a component on another peer.
 
 
 ## Help and haici
@@ -1170,7 +1207,7 @@ it is; what is marked ours is not agreed.
   outside (`claude -p` with `haicc` its only tool: works today, on the
   human's subscription); or haicc starts the agent, a protocol of its own
   whose tools are the mrepo's protocols (to design). The human: with a
-  swarm, Claude runs on one node and works from there.
+  swarm, Claude runs on one peer and works from there.
 - **Ties in with**: command help (the roadmap's item 8: the structured
   external API, the help flag answered in the request's context, AI
   enhanced help as its third stage) and HAICC, human–AI creative
@@ -1213,18 +1250,18 @@ it is; the rest is ours, put to the human.
   - The runnable how-tos, each step with what it answers, an
     evaluation set as they are.
 - **Placed in the swarm, used throughout it** (the human, above): a
-  model a component on the node that has the platform for it (its GPU,
-  its runtime), asked from any node by a request; its weights and
+  model a component on the peer that has the platform for it (its GPU,
+  its runtime), asked from any peer by a request; its weights and
   adapters objects on Hyperdrive, replicated. One base model, several
   small adapters, each a task.
 - **Hardware, grown into** (the human, 2026-11-20): "we are not in a
   hurry and probably can work with platforms that other discard. So we
   may get a good second hand price. I want to evolve into it, So start
   small and move up gradually with initial buys still taking part in
-  the work load." What follows (ours): a swarm of unequal nodes, each
+  the work load." What follows (ours): a swarm of unequal peers, each
   taking the work its hardware suits: an older GPU runs the small
   models and the evaluations, a bigger one, bought later, shapes them;
-  a node's capacity is part of what places a model on it.
+  a peer's capacity is part of what places a model on it.
 - **Kept apart** (ours): the training itself, a job outside haicc's
   runtime (its own stack), given a frozen export of a set and giving
   back an adapter and its metrics as records; the evaluation items in
