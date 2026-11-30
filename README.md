@@ -138,7 +138,9 @@ From the bottom:
 - **Multi-paradigm data:** records in topics are the lower level, objects
   (files, documents, any git object) the higher, side by side in a
   repository; an object may be generated from a change log of records,
-  or exist in its own right. Built up as mycelium matures. **Records
+  or exist in its own right (mycelium's later layer; in `base` every datum
+  inside an mrepo is a record: `base-docs-avro`, "`base` runs on data
+  change records"). Built up as mycelium matures. **Records
   first, everywhere; documents as views** (the human, 2026-11-29: "for
   settings and the like the latest record must be read. The records are
   data change records (full detail). That is the data base layer of a
@@ -294,8 +296,9 @@ in part: `base-docs-avro`, and the boot's part, `base-docs-haicc`,
   2026-11-28: "All other packages do"; built in the working set's
   packages, the parked ones as they are brought over), the registry's
   position fixed.
-  Built (2026-11-28): `avro/registry/link.json`, the URI it points to,
-  asked through where a value is written by a type the mrepo does not
+  Built (2026-11-28): the topic `avro/registry/link`, a laid record of
+  the type `link` (its first, `avro/registry/link/first.json`), the URI
+  it points to, asked through where a value is written by a type the mrepo does not
   hold (reading a value of such a type: not built yet).
 - **A type asked of the registry by a request** (the human,
   2026-11-27, of a request, direct folder access, or a socket and later
@@ -1200,7 +1203,9 @@ runnable how-tos, is `base-docs-hdlc`'s ("Working demos"). Built too
 `help/annotate` where it would run (`base-package-help`); feedback on a
 command, `--flags feedback <text>` recorded by `haici/feedback`
 (`base-package-haici`), the request log its store; both answered in
-natural language, the record with `--raw`. The rest is direction.
+natural language, the record with `--raw`. Both parked with their
+packages for the schema migration: the two flags come back when help
+and haici are brought over. The rest is direction.
 
 - **Three kinds of help** (settled): static help, about the packages'
   composition, design and decisions, complete; dynamic help, a full
