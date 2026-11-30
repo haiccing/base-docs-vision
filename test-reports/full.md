@@ -1,18 +1,18 @@
 # Test report: haiccing/base-docs-vision
 
-The package passed its `full` set: all 10 units, 99 of 99 tests and 664 of 664 asserts.
+The package passed its `full` set: all 18 units, 317 of 317 tests and 2075 of 2075 asserts.
 
 | | |
 |---|---|
 | Package | `haiccing/base-docs-vision` |
 | Set | `full` |
 | Result | passed |
-| Units | 10 of 10 passed |
-| Tests | 99 of 99 passed |
-| Asserts | 664 of 664 passed |
-| Run | 2026-11-30 09:34 UTC |
+| Units | 18 of 18 passed |
+| Tests | 317 of 317 passed |
+| Asserts | 2075 of 2075 passed |
+| Run | 2026-11-30 22:44 UTC |
 | Bare | v1.36.0 |
-| Content | `f1cb8b425acbed7c6ce6dd261a3f82c5051d679ea0f783b2cf15778b847070fc` |
+| Content | `16f8a680b84354de6707450cd88ec147738c394e73662e7546401515b73f1e97` |
 
 ## Units
 
@@ -24,9 +24,17 @@ The package passed its `full` set: all 10 units, 99 of 99 tests and 664 of 664 a
 | `/test/mrepo` | passed | 1 of 1 | 1 of 1 |
 | `/test/package` | passed | 1 of 1 | 1 of 1 |
 | `/test/modules/pear-full-square/mrepo-base-info` | passed | 11 of 11 | 92 of 92 |
+| `/test/modules/pear-full-square/mrepo-base-request` | passed | 39 of 39 | 341 of 341 |
+| `/test/modules/pear-full-square/mrepo-base-xpath` | passed | 10 of 10 | 101 of 101 |
+| `/test/modules/pear-full-square/mycelium-avro` | passed | 11 of 11 | 86 of 86 |
+| `/test/modules/pear-full-square/mycelium-container-document` | passed | 1 of 1 | 8 of 8 |
+| `/test/modules/pear-full-square/mycelium-git` | passed | 144 of 144 | 804 of 804 |
+| `/test/modules/pear-full-square/mycelium-topic-folder` | passed | 9 of 9 | 50 of 50 |
 | `/test/modules/pear-full-square/mycelium-uri` | passed | 22 of 22 | 217 of 217 |
+| `/test/modules/pear-full-square/mycelium-value` | passed | 3 of 3 | 16 of 16 |
+| `/test/modules/pear-full-square/mycelium-value-json` | passed | 1 of 1 | 3 of 3 |
 | `/test/modules/pear-full-square/mycelium-xpath` | passed | 22 of 22 | 152 of 152 |
 | `/test/modules/pear-full-square/mycelium-xpath-physical` | passed | 12 of 12 | 91 of 91 |
-| `/test/modules/pear-full-square/pkgm-base-check` | passed | 28 of 28 | 106 of 106 |
+| `/test/modules/pear-full-square/pkgm-base-check` | passed | 28 of 28 | 108 of 108 |
 
 Written by the package's pre-release from `full.json`, beside it. The content is the hash of the bundle that was tested, its test reports left out.
