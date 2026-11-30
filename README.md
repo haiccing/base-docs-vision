@@ -105,15 +105,23 @@ From the bottom:
   outbox yet"; "If subrequest output becomes a queued request under the
   parent id then the parent processing can exit on subrequest
   submission"): the parent exits once it has submitted, its state kept
-  in `execute`; the subrequest's output, completed, queued in `pending`
-  under the parent's id: addressed to the parent by its `reply`, under
-  the subrequest's own offset; the parent executed again with it; both,
-  the subrequest's output and the parent, go to `done` in the end, the
+  in `execute`; the parent's id its number (the human, 2026-11-29: "The
+  request number was to identify the branch that holds the execute
+  request/main pair. The number was created to have a parent id
+  context"), the subrequest carrying it (`parent`); the subrequest's
+  output, completed, queued in `pending` under the parent's id, its
+  continuation, under an offset of its own there; execute continues the
+  parent by the one rule its action declared (`processing.waiting.resume`:
+  returned with the answer, or executed again with it); both, the
+  subrequest's output and the parent, go to `done` in the end, the
   parent's completed form to its plane's outbox. A waiting request
   times out, the execute layer's housekeeping (not built). One pattern
-  for every subrequest: a command sent on (its output collected from
-  the other mrepo's plane outbox, then queued), a job (queued as its
-  promise ends, handed to the runtime: no folder; built). For what is
+  for every subrequest: a command sent on (its output back through the
+  parent's inbox: the human, 2026-11-29: "the child completes, the
+  completed request is picked up (wrapped if necessary) and pushed on
+  the mrepos inbox (correct plane)"; "a runtime process to put it on the
+  submrepo inbox, 'listening' on outbox"; built), a job (queued as its
+  promise ends, handed to the runtime; built). For what is
   missing in the request's execution context, a subrequest; for what is
   missing in the internals, a wait in the function call (the human,
   2026-11-28: "For any missing piece in the request execution context,
@@ -671,9 +679,24 @@ built):
   requests in the history read apart by a query on where they came
   from. Not built: the scheduler; SPLectral's exchange still a loop of
   its own.
+- **A request's name by its plane, its number by the core** (the human,
+  2026-11-29: "keep the unique offset based name (with layer) for the
+  request throughout. The request number was to identify the branch
+  that holds the execute request/main pair. The number was created to
+  have a parent id context. Separate concerns please"): its name
+  `{ mrepo, layer, offset }`, the offset its plane's inbox gave it, its
+  identity throughout, a sender's wait by it; its number given as it is
+  admitted into `pending`, by the one admitter (the scheduler; until it
+  is built, the runtime's intake), never repeated in the mrepo, kept by
+  name in `pending` so it goes on after a restart; it names the
+  execution branch holding the request and its `main` pair, and is the
+  parent id a subrequest carries. A subrequest's answer comes back
+  through the parent's plane inbox, its continuation (built,
+  2026-11-29; `base-docs-package`, `mrepo/request`, "The number",
+  "Commands sent on").
 - **Where it stands**: built, the management plane, `haicc`, on
   streaming layers over the one processing core, its boxes `haicc/inbox`
-  and `haicc/outbox` (2026-11-29),
+  and `haicc/outbox` (2026-11-29), a request numbered as it is admitted,
   every sender through the two calls (`mrepo-base-request`: `drop`,
   `completed`). Next: with the log viewer redone, SPLectral's exchange with a
   component, today two folders beside its mrepo (a record by a GUID,
@@ -847,12 +870,8 @@ The boot, its sequence and its fixtures (the human, 2026-11-25 and
   mrepo's hook and fails with it, a deploy fails with the child's. So a
   type file that is no contract in the sources, failing the registry's
   load, fails the boot, said.
-- **Known: a commission does not hold intake back.** A runtime opens
-  its inbox once its `boot` hook is done, its protocols active by then;
-  its commission runs after, so a command from outside can be taken in
-  before the commission is finished (not the boot mrepo's case: it has
-  no commission, the registry's deploy is in its `boot` hook). Noted (the human, 2026-11-27: "take note of
-  it as known issue"), not changed.
+- **A commission does not hold intake back**: a known issue
+  (`base-docs-hdlc`, `known-issues`).
 - **Not operational without it**: mrepos running go on with what they
   were given; a type not held is not resolved. An essential component
   (the human).
