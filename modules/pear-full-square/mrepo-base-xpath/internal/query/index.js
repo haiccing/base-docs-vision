@@ -1,6 +1,6 @@
 // query: a request's URI resolved to what it selects in this mrepo, each a
 // reference, and where it stopped at a shortcut (README.md beside it).
-import { query as select, XPathResult } from 'mycelium-xpath'
+import { query as select, XPathRequest } from 'mycelium-xpath'
 import { next, took, addressOf } from 'mycelium-xpath-physical'
 import { segmented, joined, stepsOf, isName, unslashed, uriFormOf, ROOT } from 'mycelium-uri'
 import { MAIN, SHORTCUTS, NODE, linkOf } from '../shortcut/index.js'
@@ -11,17 +11,19 @@ import { MAIN, SHORTCUTS, NODE, linkOf } from '../shortcut/index.js'
 // reading when none is said); 'logical': a topic as its records, how it is
 // stored hidden.
 export const CONFIG = '.layer.json'
-// query: a request's URI as its result, the one way an mrepo is queried:
-// an iterator over what it selects in this
-// mrepo (mycelium-xpath's XPathResult under it: a node set, logical; its
-// slices fetched by physical queries as the reading needs them, each in the
-// request's log, batch; each node at its logical address). How many a
-// reader takes is its own.
-// -> { layer, iterateNext(), take(n), all(), stopped(), metadata(), xpath }
-//    iterateNext()  the next reference ({ at, kind, node | value,
-//                   shortcut? }), null at the end
+// query: a request's URI as its XPathRequest (mycelium-xpath), the one way
+// an mrepo is queried: made from the URI, fulfilled as it is read (a node
+// set, logical; its slices fetched by physical queries as the reading needs
+// them, each in the request's log, batch, and in its history, timed here;
+// each node at its logical address). How many a reader takes is its own.
+// -> the XPathRequest: { layer, iterateNext(), take(n), all(), stopped(),
+//    metadata(), history(), complete() }
+//    iterateNext()  the next reference ({ at, kind, value | content() |
+//                   node, shortcut? }), null at the end: a leaf's value
+//                   carried; a file's contents loaded on content(), once;
+//                   a node's and a folder's tree node
 //    stopped()      where it stopped at a shortcut, so far
-//    metadata()     the result's: the logical query, its physical translation
+//    metadata()     its: the logical query, its physical translation
 // log: query, when it is made (its URI, how it is read); its batches, through exec.step (batch)
 // (ascending: a topic read from its earliest on; when not said, from its latest back)
 // What a step of a query says of itself, as a line: its facts, each its
@@ -36,7 +38,12 @@ export async function query (exec, uri, { mode = 'physical', ascending = false }
   if (!isName(layer)) throw new Error(`not a layer: ${layer} (in ${whole}: a name first, without a filter)`)
   return exec.step('query', () => `Query ${whole}, read ${mode === 'logical' ? 'logically' : 'as it is stored'}.`, async () => {
     const root = await exec.node(layer)
-    if (!root) return { layer, iterateNext: async () => null, take: async () => [], all: async () => [], stopped: () => [], metadata: () => null, xpath: null }
+    if (!root) {
+      // no such layer: a request with nothing in it, its history saying so
+      const none = await XPathRequest.make({ query: steps.join('/'), mode, layer, ascending: false }, { next: () => null, took: () => null, run: () => ({ found: [], stopped: [] }) })
+      none.layer = layer
+      return none
+    }
     // a folder's listing, asked once a query: its children, and what is
     // hidden in it (its document, its shortcuts)
     const listings = new WeakMap()
@@ -62,18 +69,26 @@ export async function query (exec, uri, { mode = 'physical', ascending = false }
       }
       return links.get(ref.path)
     }
+    // a file's contents, read once a query: a filter that read it to choose
+    // it and the reference that hands it out share the read
+    const contents = new WeakMap()
+    const contentOf = node => {
+      if (!contents.has(node)) {
+        contents.set(node, exec.bytes(node).then(bytes => {
+          const text = bytes.toString()
+          // catch: not JSON: the file's text is its value
+          try { return JSON.parse(text) } catch { return text }
+        }))
+      }
+      return contents.get(node)
+    }
     const tree = {
       // (hidden: a name starting with a dot is no URI's: a node's document, its
       // shortcuts, a layer's own config; by the name's rule, no name singled out)
       children: async node => (await listing(node))?.filter(([n]) => !n.startsWith('.')) ?? null,
       // a folder's document is its hidden file; a file's is the file: JSON,
       // or its text when it is not that
-      document: async (node, ref) => {
-        if (node.type !== 'blob') return (await hidden(node, NODE, ref.path)) ?? null
-        const text = (await exec.bytes(node)).toString()
-        // catch: not JSON: the file's text is its value
-        try { return JSON.parse(text) } catch { return text }
-      },
+      document: async (node, ref) => (node.type !== 'blob' ? (await hidden(node, NODE, ref.path)) ?? null : contentOf(node)),
       stop: linkAt,
       // a document's key is a data name: in a URI it takes its URI form
       // (the URI documentation, base-docs-uri: publicKey is public-key), in a filter too
@@ -86,7 +101,6 @@ export async function query (exec, uri, { mode = 'physical', ascending = false }
     // text from the node set, the engine executes it on the tree as it is
     // stored), each seen in the request's log (batch). A layer's
     // structure type: a plain tree, read as it is: logical = physical.
-    // Read to its end here: every action gets all of it.
     // Read logically, a topic: the layer itself or the first of the URI's
     // plain leading names whose folder says a structure of records (its
     // config, the physical side's file). Its node set is fixed by the
@@ -94,7 +108,14 @@ export async function query (exec, uri, { mode = 'physical', ascending = false }
     // and its batches come from that structure's generator.
     const logical = steps.join('/')
     const run = text => select(tree, root, text)
-    const observe = (event, fn) => exec.step('batch', r => `${said(event)} Returned ${r.found.length}.`, fn)
+    // a physical query observed: its line made from its history entry, in the
+    // request's log (batch); its time measured here, handed to the history
+    const observe = (line, fn, measured) => exec.step('batch', r => `${said(line)} Returned ${r.found.length}.`, async () => {
+      const began = Date.now() // time: a physical query's, measured for the XPathRequest's history
+      const out = await fn()
+      measured(Date.now() - began) // time: as above
+      return out
+    })
     let topic = null
     if (mode === 'logical') {
       let [node, at] = [root, []]
@@ -107,36 +128,29 @@ export async function query (exec, uri, { mode = 'physical', ascending = false }
         at = [...at, steps[i]]
       }
     }
-    let fixed = null
-    if (topic) {
+    // a topic is fixed at its latest offset as it is made: that physical
+    // query its history's first (fixes)
+    const fix = topic && (async q => {
       const latest = [topic.topic, ...Array(topic.levels.length + 1).fill('*[last()]')].filter(Boolean).join('/')
-      const there = (await observe({ logical, mode, type: topic.type, from: null, physical: latest, fixes: true }, () => run(latest))).found[0]
-      fixed = there ? Number(there.path.slice(there.path.lastIndexOf('/') + 1, -(topic.extension.length + 1))) : null
-    }
-    const xpath = new XPathResult({ query: logical, mode: topic ? 'logical' : 'physical', layer, ascending: Boolean(topic) && ascending }, { physical: topic ?? { type: 'tree' }, fixed, next, took, address: addressOf, run, observe })
+      const there = (await q(latest, null)).found[0]
+      return there ? Number(there.path.slice(there.path.lastIndexOf('/') + 1, -(topic.extension.length + 1))) : null
+    })
     // a node found, as this mrepo's reference: where it is (its logical
-    // address), what it is
+    // address), what it is; a file's contents loaded when they are asked for
     const refOf = async f => {
       const at = unslashed(f.path)
       if (!('node' in f)) return { at, kind: 'value', value: f.value }
-      if (f.node.type === 'blob') return { at, kind: 'file', node: f.node }
+      if (f.node.type === 'blob') { const node = f.node; return { at, kind: 'file', content: () => contentOf(node) } }
       // a folder is a node when it holds its document; a layer is one
       const node = f.stored === '/' || Boolean((await listing(f.node))?.some(([n, child]) => n === NODE && child.type === 'blob'))
       const shortcut = await linkAt({ path: f.stored, node: f.node })
       return { at, kind: node ? 'node' : 'folder', node: f.node, ...(shortcut ? { shortcut } : {}) }
     }
-    const iterator = xpath.iterator()
-    const iterateNext = async () => { const f = await iterator.iterateNext(); return f === null ? null : refOf(f) }
-    const take = async n => { const out = []; for (let ref; out.length < n && (ref = await iterateNext()) !== null;) out.push(ref); return out }
-    return {
-      layer,
-      xpath,
-      iterateNext,
-      take,
-      all: () => take(Infinity),
-      stopped: () => xpath.stopped.map(s => ({ at: unslashed(s.path), rest: s.rest, shortcut: s.why })),
-      // (the node set as data, its nodes left out: what was asked, how it was read)
-      metadata: () => xpath.metadata
-    }
+    const request = await XPathRequest.make({ query: logical, mode: topic ? 'logical' : 'physical', layer, ascending: Boolean(topic) && ascending }, {
+      physical: topic ?? { type: 'tree' }, next, took, address: addressOf, run, observe, refOf,
+      stopOf: stop => ({ at: unslashed(stop.path), rest: stop.rest, shortcut: stop.why })
+    }, fix)
+    request.layer = layer
+    return request
   })
 }

@@ -7,22 +7,29 @@ The URI is a query: plain names, `*`, filters. It is read by
 it the mrepo as a tree: what a node's document is, what is hidden, where
 a shortcut is.
 
-## The result
+## The request
 
 `query(exec, uri, { mode, ascending })` is the one way an mrepo is
-queried: it hands back the URI's result, to be iterated
-(`mycelium-xpath`'s `XPathResult` and its `XPathIterator` under it).
-There is no second form that answers everything at once: who wants all
-of it reads the result to its end.
+queried: it hands back the URI's `XPathRequest` (`mycelium-xpath`), made
+from the URI, fulfilled as it is read (`base-docs-xpath`, "Single access
+point"); an action reaches it through `exec.xpath`. There is no second
+form that answers everything at once: who wants all of it reads it to its
+end.
 
-- `iterateNext()`: the next reference (`{ at, kind, node | value,
-  shortcut? }`, `at` its logical address), `null` at the end;
-  `take(n)`; `all()`, what is left.
+- `iterateNext()`: the next reference, `at` its logical address, `null`
+  at the end: a leaf's `{ at, kind: 'value', value }`; a file's `{ at,
+  kind: 'file', content() }`, its contents loaded on `content()`, once (a
+  filter that read it shares that read); a node's and a folder's `{ at,
+  kind, node, shortcut? }`; `take(n)`; `all()`, what is left.
+- `history()`: its whole history, each physical query in it with how
+  long it took (measured here, around the engine's run); `complete()`:
+  its reading ended, its history returned.
+- No such layer: a request with nothing in it.
 - `stopped()`: where it stopped at a shortcut so far. `metadata()`: the
-  result's, the logical query and its physical translation. `layer`.
+  request's, the logical query and its physical translation. `layer`.
 - Its slices are fetched as the reading needs them, each in the
   request's log (`batch`); a reader that takes a few and stops costs
-  the slices that took. The query itself is logged when its result is
+  the slices that took. The query itself is logged when its request is
   made (`query`: its URI, how it is read).
 - `ascending`: a topic read from its earliest on, in the order its
   records arrived (an inbox after its pointer); when not said, from its
@@ -37,7 +44,7 @@ it is stored and reported through the execution's step (`batch`: the
 logical query, from where, the physical query, how many came). A layer
 says its structure type in its `.layer.json` (`structure`); none: a
 plain tree (`tree`), its one physical query the logical one. Read to
-its end by who wants all of it; `metadata()` says the result as data.
+its end by who wants all of it; `metadata()` says the request as data.
 
 `mode`: `physical` (when none is passed: what a command that
 writes addresses) reads the
@@ -59,7 +66,7 @@ it, the layer first in what they make together: `["main",
 
 ## Returns
 
-The result (above). Iterated:
+The request (above). Iterated:
 
 - each reference: what the URI selects, in the tree's order,
   `{ at, kind, ... }`. `at` is its position as written at the layer, `.`
