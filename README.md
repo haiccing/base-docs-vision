@@ -84,7 +84,7 @@ From the bottom:
   get completed through processing not 'responded to'. And there is the
   standard lazy replication of p2p"): a request is completed by its
   processing, not answered by a second message (built: one record
-  around a request, its `returned` filled in); an XPath result is
+  around a request, its `returned` filled in); an `XPathRequest` is
   completed as it is read (built in part: its slices fetched as the
   reading crosses them); processing done just in time, when what it
   produces is asked for; a replica loading lazily what it reads
@@ -93,6 +93,22 @@ From the bottom:
   handing it over and receiving it back as the processing - from
   'recipe' to actual value"): handed over and handed back completed,
   not asked and answered.
+- **One object, from its input to its output** (the human, 2026-12-01,
+  of the `XPathRequest`: "it matches that we create on object - from
+  initial request upto final result extraction - that contains its full
+  history. We can then use it to log locally, and on completion keep a
+  log of it"; "can we register that as a general pattern in the
+  documentation? It will allow us to have handlers with same input /
+  output data structure. But we have the detailed discussion then"): a
+  general pattern: a piece of work is one object, made from its input
+  and fulfilled by its processing into its output, its whole history in
+  it; logged locally from it while it lives, kept as a log of it once
+  complete. Built: the request record (one record around a request, its
+  `returned` filled in, its processing log in it); the `XPathRequest`
+  (2026-12-01, `base-docs-xpath`, "Single access point"). Decided, not
+  built: handlers
+  with one data structure for their input and their output, discussed
+  with the handler mapping ("Type system").
 - **Synchronous request processing, by full state preservation** (the
   human, 2026-11-28: "we have natural 'synchronous request processing'
   by full state preservation of the main request --> this will become
@@ -520,7 +536,11 @@ in part: `base-docs-avro`, and the boot's part, `base-docs-haicc`,
   later, a leaf of the record's header tree.
 - **XPath's queries logged in a structure of their own**, optionally
   (the human, 2026-11-26): the physical log, back with xpath's own type
-  when xpath is brought to the request.
+  when xpath is brought to the request. Decided (the human, 2026-12-01:
+  "start with always written? we can guard it with a config later"):
+  always written to start, a record an `XPathRequest`
+  (`base-docs-xpath`, "Single access point"), built (2026-12-01); a
+  config to guard it, later.
 - **Types made by an install**, later (the human, 2026-11-25: "data
   research, greater AI autonomy and the system is used to explore
   before making changes"): two origins in the registry, from packages
