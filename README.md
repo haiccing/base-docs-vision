@@ -2,10 +2,13 @@
 
 The haicc platform's vision: the directions the work takes, not yet settled.
 
-Kept so that decisions take them into account. Parts were agreed with a
-person and say so; the rest is direction. Nothing here is built unless
-the packages' own documentation says it is: what is built is documented
-where it is, and leaves the vision.
+Kept so that decisions take them into account. Parts marked agreed (or
+settled, decided) were agreed with the human; parts marked discussed
+were discussed with the human; parts marked ours, proposed or open are
+not agreed; a section's intro says whose its items are; the rest is
+direction. Nothing here is built unless the packages' own documentation
+says it is: what is built is documented where it is, and leaves the
+vision.
 
 ## Links
 
@@ -15,14 +18,11 @@ where it is, and leaves the vision.
 
 ## Mycelium
 
-Mycelium is the data repository concept (the human, 2026-11-27:
-"mycelium is the data repository concept, starting from stream
-processing, data change records and XPath (logical/physical), AVRO as
-base layer and with the multiple paradigms built on top of it"): stream
-processing and data change records first; XPath over it, logical apart
-from physical; AVRO the base layer of its data; the paradigms (objects,
-documents, tables) built on top. The data repository plane and the
-processing plane are a functional split on it ("The four planes").
+Mycelium is the data repository concept (agreed): stream processing and
+data change records first; XPath over it, logical apart from physical;
+AVRO the base layer of its data; the paradigms (objects, documents,
+tables) built on top. The data repository plane and the processing plane
+are a functional split on it ("The four planes").
 
 From the bottom:
 
@@ -33,30 +33,27 @@ From the bottom:
   one of the main components.
 - **AVRO:** objects become data structures, with schemas and typed values.
   From here up, a URI names a typed value, not stored bytes.
-- **One type system, an encoding per storage** (the team, 2026-11-21;
-  the human: "those JSON document can then have their avro schema, no?"):
-  the schema is the type; a document in git stays JSON, a record in a
-  topic AVRO's binary, a table Parquet's columns, all typed by the same
-  schema. A node's kind names its schema. The shapes JSON keeps to get
-  there: `base-docs-avro`, "Data shapes". Built: the encoding
+- **One type system, an encoding per storage** (agreed): the schema is
+  the type; a document in git stays JSON, a record in a topic AVRO's
+  binary, a table Parquet's columns, all typed by the same schema. A
+  node's kind names its schema. The shapes JSON keeps to get there:
+  `base-docs-avro`, "Data shapes". Built: the encoding
   (`mycelium-value-avro`), packages carrying their types, the schema
   registry as a component, the `avro` layer in every mrepo
   (`base-docs-avro`, "In a package"; "Type system"; `base-docs-haicc`,
-  `boot`). Next:
-  the kinds' schemas (a swarm's tree node, the `howtos` namespace, a lookup
-  db entry, a trace), documents validated against their kind where they
-  enter (`crud/create`); the `avro`
-  package: "Type system".
-- **AVRO containers in p2p** (the human: "I guess that AVRO containers
-  will be good data containers to use in p2p."): an AVRO object
-  container file carries its schema with its records, compressed, in
-  blocks: self-describing, as a bundle is. Proposed: a container of
-  mycelium's own (beside `mycelium-container-document`), for sets that
-  move between repositories (an export, a training set, a log's
-  archived segment). Inside a topic, a record in AVRO's single-object
-  encoding: the first build's (`mycelium-value-avro`); within the
-  family a record is to name its type by URI, no fingerprint
-  (`base-docs-avro`, "Fingerprints").
+  `boot`). Next: the kinds' schemas (a swarm's tree node, the `howtos`
+  namespace, a lookup db entry, a trace), documents validated against
+  their kind where they enter (`crud/create`); the `avro` package: "Type
+  system".
+- **AVRO containers in p2p** (agreed): AVRO containers are likely good
+  data containers to use in p2p. An AVRO object container file carries
+  its schema with its records, compressed, in blocks: self-describing,
+  as a bundle is. Proposed: a container of mycelium's own (beside
+  `mycelium-container-document`), for sets that move between
+  repositories (an export, a training set, a log's archived segment).
+  Inside a topic, a record in AVRO's single-object encoding: the first
+  build's (`mycelium-value-avro`); within the family a record is to name
+  its type by URI, no fingerprint (`base-docs-avro`, "Fingerprints").
 - **Kafka:** streaming and high-volume data: records and topics. On
   Hypercore, a partition is a core, an offset a block index; no central
   broker, its functions taken on by peers.
@@ -68,131 +65,94 @@ From the bottom:
   Kafka's functionality and names, built basic and evolving into
   mycelium's p2p Kafka; state is built from topics, never written
   directly (`mycelium-topic`).
-- **Data change records, not events** (the human, 2026-11-27: "events
-  can be confusing, people mostly think of orchestration events rather
-  than data change events. That is why I favour data change records,
-  for the emphasis"): what streams is a record of what changed in the
-  data, immutable. "Event" only where the data change is clear from
-  its context (the human: "The use of the word events is ok if the
-  context of data change is clear"), never for orchestration.
-- **Data-driven processing** (the human, 2026-11-27: "data change
-  events/records and data patterns, not orchestration"): processing is
-  woken by data change records and by patterns in the data, never
-  orchestrated from outside; the direction of `myctrans` ("Pipelines").
-- **Lazy and functional** (the human, 2026-11-27: "just in time
-  processing, data structures (like request now, and XPath later) that
-  get completed through processing not 'responded to'. And there is the
-  standard lazy replication of p2p"): a request is completed by its
-  processing, not answered by a second message (built: one record
-  around a request, its `returned` filled in); an `XPathRequest` is
-  completed as it is read (built in part: its slices fetched as the
-  reading crosses them); processing done just in time, when what it
-  produces is asked for; a replica loading lazily what it reads
-  ("Data is local"). The request a functional piece of code (the human,
-  2026-11-28: "See the request as a functional piece of code and the
-  handing it over and receiving it back as the processing - from
-  'recipe' to actual value"): handed over and handed back completed,
-  not asked and answered.
-- **One object, from its input to its output** (the human, 2026-12-01,
-  of the `XPathRequest`: "it matches that we create on object - from
-  initial request upto final result extraction - that contains its full
-  history. We can then use it to log locally, and on completion keep a
-  log of it"; "can we register that as a general pattern in the
-  documentation? It will allow us to have handlers with same input /
-  output data structure. But we have the detailed discussion then"): a
-  general pattern: a piece of work is one object, made from its input
-  and fulfilled by its processing into its output, its whole history in
-  it; logged locally from it while it lives, kept as a log of it once
+- **Data change records, not events** (agreed): what streams is a record
+  of what changed in the data, immutable; data change records, for the
+  emphasis, since events can be confusing, people mostly thinking of
+  orchestration events rather than data change events. "Event" only
+  where the data change is clear from its context, never for
+  orchestration.
+- **Data-driven processing** (agreed): processing is woken by data
+  change records and by patterns in the data, never orchestrated from
+  outside; the direction of `myctrans` ("Pipelines").
+- **Lazy and functional** (agreed): a request is completed by its
+  processing, not answered by a second message (built: one record around
+  a request, its `returned` filled in); an `XPathRequest` is completed
+  as it is read (built in part: its slices fetched as the reading
+  crosses them); processing done just in time, when what it produces is
+  asked for; a replica loading lazily what it reads ("Data is local").
+  The request a functional piece of code: handed over and handed back
+  completed, not asked and answered; the handing over and receiving back
+  is the processing, from recipe to actual value.
+- **One object, from its input to its output** (agreed): a general
+  pattern: a piece of work is one object, made from its input and
+  fulfilled by its processing into its output, its whole history in it;
+  logged locally from it while it lives, kept as a log of it once
   complete. Built: the request record (one record around a request, its
   `returned` filled in, its processing log in it); the `XPathRequest`
-  (2026-12-01, `base-docs-xpath`, "Single access point"). Decided, not
-  built: handlers
-  with one data structure for their input and their output, discussed
-  with the handler mapping ("Type system").
-- **Synchronous request processing, by full state preservation** (the
-  human, 2026-11-28: "we have natural 'synchronous request processing'
-  by full state preservation of the main request --> this will become
-  an important feature for pipelines for instance"): a request that
-  needs another processed first keeps its whole state on its own
-  branch of `request/execute`, the request it handed over linked
-  there, and is processed again once that comes back completed; the
-  runtime free meanwhile. Built for a command sent on and a job waited
-  for; a pipeline's steps the same way ("Pipelines"). **A subrequest's
-  output queued under its parent's id** (the human, 2026-11-29:
-  "Waiting means execute request and main remain and no output to
-  outbox yet"; "If subrequest output becomes a queued request under the
-  parent id then the parent processing can exit on subrequest
-  submission"): the parent exits once it has submitted, its state kept
-  in `execute`; the parent's id its number (the human, 2026-11-29: "The
-  request number was to identify the branch that holds the execute
-  request/main pair. The number was created to have a parent id
-  context"), the subrequest carrying it (`parent`); the subrequest's
-  output, completed, queued in `pending` under the parent's id, its
-  continuation, under an offset of its own there; execute continues the
-  parent by the one rule its action declared (`processing.waiting.resume`:
-  returned with the answer, or executed again with it); both, the
-  subrequest's output and the parent, go to `done` in the end, the
-  parent's completed form to its plane's outbox. A waiting request
-  times out, the execute layer's housekeeping (not built). One pattern
-  for every subrequest: a command sent on (its output back through the
-  parent's inbox: the human, 2026-11-29: "the child completes, the
-  completed request is picked up (wrapped if necessary) and pushed on
-  the mrepos inbox (correct plane)"; "a runtime process to put it on the
-  submrepo inbox, 'listening' on outbox"; built), a job (queued as its
-  promise ends, handed to the runtime; built). For what is
-  missing in the request's execution context, a subrequest; for what is
-  missing in the internals, a wait in the function call (the human,
-  2026-11-28: "For any missing piece in the request execution context,
-  a subrequest is done. However for any missing piece in the internals
-  it becomes a wait in a function call execution"): a type requested of
-  the registry is internal, awaited, the request never seeing it. The
-  mrepo waits meanwhile, one request at a time (a job's request for a
-  type waits in the job, not the mrepo); parallel request
-  threads later (the human: "Parallel request threads will be switched
-  on at a later stage"); waiting shows an mrepo never calls itself
-  while dealing internally with a request.
-- **Multi-paradigm data:** records in topics are the lower level, objects
-  (files, documents, any git object) the higher, side by side in a
-  repository; an object may be generated from a change log of records,
-  or exist in its own right (mycelium's later layer; in `base` every datum
-  inside an mrepo is a record: `base-docs-avro`, "`base` runs on data
-  change records"). Built up as mycelium matures. **Records
-  first, everywhere; documents as views** (the human, 2026-11-29: "for
-  settings and the like the latest record must be read. The records are
-  data change records (full detail). That is the data base layer of a
-  mycelium mrepo"; "records first everywhere, documents as views"):
-  every datum a topic of data change records, each its whole value; its
-  current state the latest record (by key, where a topic holds many);
-  a document, where one is wanted, a view of its latest record, built
-  from the topic. Built for the `runtime` layer (2026-11-30): its
-  identity and service state topics, a setting its topic's latest
-  record, its hooks files typed by their folder's variant. Not built:
-  `main`'s data and the other layers' files are documents today, each
-  brought over as its package is (next).
-- **The `base` family works from the data change records; a later
-  family from the data** (the human, 2026-11-30: "the base family we
-  are working on does not work from the data directly, but from the
-  data change records of the data. A future family version will work
-  from the data directly, once data change from data change records is
-  built into mycelium. Then the platform uses 'a higher layer' for its
-  system data. That is the reason why we work at the moment on a 'data
-  in motion' layer - it is part of the 'boot process' of the platform
-  implementation"): in `base`, a datum is read at the records level, a
-  setting its latest record; no view is built from the records. The
-  data built from its change records is mycelium's, later, and the
+  (`base-docs-xpath`, "Single access point"). Decided, not built:
+  handlers with one data structure for their input and their output,
+  discussed with the handler mapping ("Type system").
+- **Synchronous request processing, by full state preservation**
+  (agreed): a request that needs another processed first keeps its whole
+  state on its own branch of `request/execute`, the request it handed
+  over linked there, and is processed again once that comes back
+  completed; the runtime free meanwhile. Built for a command sent on and
+  a job waited for; a pipeline's steps the same way ("Pipelines"). **A
+  subrequest's output queued under its parent's id** (agreed): the
+  parent exits once it has submitted, its state kept in `execute`, no
+  output to the outbox yet; the parent's id its number (the number
+  identifies the branch that holds the execute request/main pair, made
+  to have a parent id context), the subrequest carrying it (`parent`);
+  the subrequest's output, completed, queued in `pending` under the
+  parent's id, its continuation, under an offset of its own there;
+  execute continues the parent by the one rule its action declared
+  (`processing.waiting.resume`: returned with the answer, or executed
+  again with it); both, the subrequest's output and the parent, go to
+  `done` in the end, the parent's completed form to its plane's outbox.
+  A waiting request times out, the execute layer's housekeeping (not
+  built). One pattern for every subrequest: a command sent on (its
+  output back through the parent's inbox: the child completes, the
+  completed request is picked up, wrapped if necessary, and pushed on
+  the mrepo's inbox of the correct plane, by a runtime process listening
+  on the outbox; built), a job (queued as its promise ends, handed to
+  the runtime; built). For what is missing in the request's execution
+  context, a subrequest; for what is missing in the internals, a wait in
+  the function call: a type requested of the registry is internal,
+  awaited, the request never seeing it. The mrepo waits meanwhile, one
+  request at a time (a job's request for a type waits in the job, not
+  the mrepo); parallel request threads later; waiting shows an mrepo
+  never calls itself while dealing internally with a request.
+- **Multi-paradigm data:** records in topics are the lower level,
+  objects (files, documents, any git object) the higher, side by side in
+  a repository; an object may be generated from a change log of records,
+  or exist in its own right (mycelium's later layer; in `base` every
+  datum inside an mrepo is a record: `base-docs-avro`, "`base` runs on
+  data change records"). Built up as mycelium matures. **Records first,
+  everywhere; documents as views** (agreed): every datum a topic of data
+  change records, each its whole value, the data base layer of a
+  mycelium mrepo; its current state the latest record (by key, where a
+  topic holds many), read for settings and the like; a document, where
+  one is wanted, a view of its latest record, built from the topic.
+  Built for the `runtime` layer: its identity and service state topics,
+  a setting its topic's latest record, its hooks files typed by their
+  folder's variant. Not built: `main`'s data and the other layers' files
+  are documents today, each brought over as its package is (next).
+- **The `base` family works from the data change records; a later family
+  from the data** (agreed): in `base`, a datum is read at the records
+  level, a setting its latest record; no view is built from the records.
+  The data built from its change records is mycelium's, later, and the
   platform's system data moves to that higher layer then. The data in
   motion layer now is the platform implementation's bootstrapping.
-- **Tables in Parquet files** (the human, 2026-11-21, for the model
-  work: "parquet files", "We should add it to the mycelium patterns to
-  be implemented (I think confluent iceberg is using it)"): record data
-  read as a table (a training or evaluation set, analytics over logs) in
-  columnar Parquet files. The topic stays the source: a table is
-  materialised from a topic up to an offset, as Confluent's Tableflow
-  materialises Kafka topics as Iceberg tables (Iceberg: a table a series
-  of snapshots, each a manifest of its Parquet files, read as it was at
-  any snapshot). On mycelium (proposed): the Parquet files objects in a
-  repository, a snapshot a commit with its manifest and the offsets it
-  was taken up to, the schema AVRO's carried into Parquet's.
+- **Tables in Parquet files** (agreed, for the model work; a mycelium
+  pattern to be implemented): record data read as a table (a training or
+  evaluation set, analytics over logs) in columnar Parquet files. The
+  topic stays the source: a table is materialised from a topic up to an
+  offset, as Confluent's Tableflow materialises Kafka topics as Iceberg
+  tables (Iceberg: a table a series of snapshots, each a manifest of its
+  Parquet files, read as it was at any snapshot). On mycelium
+  (proposed): the Parquet files objects in a repository, a snapshot a
+  commit with its manifest and the offsets it was taken up to, the
+  schema AVRO's carried into Parquet's.
 
 `mycelium-uri` and `mycelium-xpath` are the shared vocabulary across all
 four. On top sit the **repository paradigms**: the dev env, the test-run
@@ -202,9 +162,7 @@ sync belong to the paradigms that use them.
 
 ## The four planes
 
-New, embryonic, developing (the human, 2026-11-27: "It identifies 4
-functional areas that each have their specific packages, server, and
-request planes. This is embryonic, but developing"):
+New, embryonic, developing (agreed):
 
 - **Administration**: managing the system, its installs, mrepos,
   swarms and their lifecycle; haicc's own (`haiccing`), the platform
@@ -214,11 +172,11 @@ request planes. This is embryonic, but developing"):
   applications").
 - **Processing**: data transformation, pipelines run, driven by data
   change records (`myctrans`, "Pipelines").
-- **Two planes on Mycelium** (the human: "The two planes -
-  organisations - is a functional split: data repository internal
-  functionality and data transformation functionality"): both built on
-  the Mycelium concept ("Mycelium"); their organisations public, their
-  development to start in due course.
+- **Two planes on Mycelium**: the two planes, organisations, a
+  functional split: data repository internal functionality and data
+  transformation functionality; both built on the Mycelium concept
+  ("Mycelium"); their organisations public, their development to start
+  in due course.
 - **Interaction**: the boundary with people, agents and other systems
   (`splectral`, SPLectral).
 - **Each its own**: its packages, its server, its request plane (a
@@ -227,25 +185,20 @@ request planes. This is embryonic, but developing"):
 
 ## Type system
 
-AVRO as the data contracts, agreed with the human (2026-11-25); built
-in part: `base-docs-avro`, and the boot's part, `base-docs-haicc`,
-`boot`.
+AVRO as the data contracts (agreed); built in part: `base-docs-avro`,
+and the boot's part, `base-docs-haicc`, `boot`.
 
-- **One name, avro** (the human: "I think it should be one name, schema
-  or avro"): the docs, the modules, the protocols, the layer.
+- **One name, avro** (agreed): the docs, the modules, the protocols, the
+  layer.
 - **The registry, a component**: `base-component-avro-registry`,
   standalone, its protocol `avro-registry` (built: `load`, `types`,
-  `get`, ours to choose: the human, 2026-11-27, "You decide what you
-  need to do the schema enablement"; `variants` and `versions` later);
-  every core type across the source
-  packages, as the docs are (the human: "global registry is a registry
-  across all source packages (same as docs)"). Its module
+  `get`, ours to choose; `variants` and `versions` later); every core
+  type across the source packages, as the docs are (agreed). Its module
   `mrepo-base-avro-registry`. **Its type data is in its `main`, its
-  visible state** (the human, 2026-11-27: "the schema registry holds
-  the type data in main, it is its visible state"): a type at its URI
-  there, a file while the file is its only asset, a folder of its own
-  when it has more (versions). Its own `avro` layer is what every
-  mrepo's is, its register of what it uses itself.
+  visible state** (agreed): a type at its URI there, a file while the
+  file is its only asset, a folder of its own when it has more
+  (versions). Its own `avro` layer is what every mrepo's is, its
+  register of what it uses itself.
 - **A fixture of every install**, the first deployed by the boot
   mrepo, at a fixed position, `local/avro-registry` (`base-docs-haicc`,
   "Terms", fixture).
@@ -255,80 +208,55 @@ in part: `base-docs-avro`, and the boot's part, `base-docs-haicc`,
   registry"). The registry's type data is its `main`'s.
 - **The data side, a package**: `base-package-avro`, its protocol `avro`
   (`validate`, `read`, `write`, `is-like`), in every install, the
-  registry its prerequisite (the human: "the registry component is a
-  prerequisite package to the avro package"). Its module
-  `mrepo-base-avro`.
+  registry its prerequisite (agreed). Its module `mrepo-base-avro`.
 - **An `avro` layer in every mrepo**: its register, what is in use and
-  where (the human: "we need a variant register to tell us what is 'in
-  use', and it makes sense to have that per mrepo"; 2026-11-27: "the
-  types and variants in use by the repo"). Three base folders (the
-  human, 2026-11-27: "I propose three base folders: registry, types,
-  variants. The types holds the type by org/package/type and the
-  variants by [layer]/[folders] position"): `avro/registry/`, the link
-  to the schema registry; `avro/types/<org>/<package>/<name>.avsc`, the
-  types the mrepo holds; `avro/variants/<layer>/<folders>/`, a variant
-  where it is in use, its folders mirroring the positions as they are
-  addressed (the human, 2026-11-29: "variants would live at
-  avro/variants/haicc/inbox and outbox"; `avro/variants/haicc/inbox`,
-  `/haicc/outbox`, `/request/done`: the type in use
-  there by its URI, `base-docs-avro`, "Data shapes"; built for the
-  request layers, 2026-11-30: laid in by the runtime package's setup).
-  Its types dynamic (the human: "that
-  layer has to be dynamic"): filled as the mrepo works, from the
-  registry, not laid out from its packages; nothing preloaded
-  (`base-docs-package`, `mrepo/avro`, "Its types"). Local to the machine, a cache (the human: "local to
-  the machine, atomic not needed I think because it is basically a cache
-  layer"): never replicated, rebuilt from the registry.
-- **A package that brings variants carries their type's package** (the
-  human, 2026-11-28: "when a package includes variants (in the avro
-  layer as part of the setup) then the package with the type
-  declaration must be in the package list of its own install. (Even
-  though it is a package that is normally included elsewhere)"):
-  variants laid into the `avro` layer at deploy, by a package's setup;
-  the package that declares their core type in that package's own list,
-  so its install is whole on its own. Built for the first (2026-11-30):
-  the runtime package lays the request layers' variants, their type its
-  own (`request`), so its list carries it; a package with a list lays
-  its link to the registry; no package lays types. The structure check
-  refuses variants from any other package until the first that needs
-  them.
-- **The registry, the authoritative point for schemas** (the human,
-  2026-11-27: "The schema registry will get additional responsibilities
-  in future - like knowledge of type use, variants - so build it out as
-  the authoritive point for schemas"): what an mrepo holds of types it
-  was given by the registry; knowledge of type use and of variants is
-  the registry's to gather, later.
-- **The registry linked into it** (the human: "I propose to link the
-  registry into the avro layer"), for system access (the human,
-  2026-11-27: "system access here means internal processing business of
-  the repo, and communicating where needed"; "the schema registry is
-  linked into the avro layer so a missing type (or any other schema
-  registry query) can be submitted through the link"): how an mrepo's
-  own processing reaches the registry, from anywhere, without having it
-  in its `main`. Rolled out by a package's config, laid in as the mrepo
-  is deployed (the human: "I think a package config rolls out the
-  link"; "Doesn't deploy create the mrepo layer config?"); the same in
-  every mrepo but the registry, whose package carries none (the human,
-  2026-11-28: "All other packages do"; built in the working set's
-  packages, the parked ones as they are brought over), the registry's
-  position fixed.
-  Built (2026-11-28): the topic `avro/registry/link`, a laid record of
-  the type `link` (its first, `avro/registry/link/first.json`), the URI
-  it points to, asked through where a value is written by a type the mrepo does not
-  hold (reading a value of such a type: not built yet).
-- **A type asked of the registry by a request** (the human,
-  2026-11-27, of a request, direct folder access, or a socket and later
-  an RPC server: "My preference would be first or last as it preserves
-  'functionality'"): to the registry's own action, `avro-registry/get`,
-  through that link; the registry answers, checks and logs. Never
-  direct folder access. Asked once a type an mrepo, kept in its `avro`
-  layer, so its weight matters little; an RPC server in front of it
-  later, the asker's two calls the same ("Request realms"). Its answer
-  carries the schema as an attachment, its content as bytes (below),
-  its type the registry's own `haiccing/base-component-avro-registry/schema`
-  (`base-docs-avro`, "The platform gives correct contract information";
-  built, 2026-11-30: written by a fixed writer, read by a fixed
-  reader, nothing preloaded).
+  where (agreed). Three base folders (agreed): `avro/registry/`, the
+  link to the schema registry; `avro/types/<org>/<package>/<name>.avsc`,
+  the types the mrepo holds; `avro/variants/<layer>/<folders>/`, a
+  variant where it is in use, its folders mirroring the positions as
+  they are addressed (agreed; `avro/variants/haicc/inbox`,
+  `/haicc/outbox`, `/request/done`: the type in use there by its URI,
+  `base-docs-avro`, "Data shapes"; built for the request layers: laid in
+  by the runtime package's setup). Its types dynamic (agreed): filled as
+  the mrepo works, from the registry, not laid out from its packages;
+  nothing preloaded (`base-docs-package`, `mrepo/avro`, "Its types").
+  Local to the machine, a cache (agreed), atomic not needed: never
+  replicated, rebuilt from the registry.
+- **A package that brings variants carries their type's package**
+  (agreed): variants laid into the `avro` layer at deploy, by a
+  package's setup; the package that declares their core type in that
+  package's own list, so its install is whole on its own. Built for the
+  first: the runtime package lays the request layers' variants, their
+  type its own (`request`), so its list carries it; a package with a
+  list lays its link to the registry; no package lays types. The
+  structure check refuses variants from any other package until the
+  first that needs them.
+- **The registry, the authoritative point for schemas** (agreed): what
+  an mrepo holds of types it was given by the registry; knowledge of
+  type use and of variants is the registry's to gather, later.
+- **The registry linked into it** (agreed), for system access: how an
+  mrepo's own processing reaches the registry, from anywhere, without
+  having it in its `main`, a missing type or any other registry query
+  submitted through the link. Rolled out by a package's config, laid in
+  as the mrepo is deployed; the same in every mrepo but the registry,
+  whose package carries none (built in the working set's packages, the
+  parked ones as they are brought over), the registry's position fixed.
+  Built: the topic `avro/registry/link`, a laid record of the type
+  `link` (its first, `avro/registry/link/first.json`), the URI it points
+  to, asked through where a value is written by a type the mrepo does
+  not hold (reading a value of such a type: not built yet).
+- **A type asked of the registry by a request** (agreed, of a request,
+  direct folder access, or a socket and later an RPC server: the first
+  or the last, as it preserves functionality): to the registry's own
+  action, `avro-registry/get`, through that link; the registry answers,
+  checks and logs. Never direct folder access. Asked once a type an
+  mrepo, kept in its `avro` layer, so its weight matters little; an RPC
+  server in front of it later, the asker's two calls the same ("Request
+  realms"). Its answer carries the schema as an attachment, its content
+  as bytes (below), its type the registry's own
+  `haiccing/base-component-avro-registry/schema` (`base-docs-avro`, "The
+  platform gives correct contract information"; built: written by a
+  fixed writer, read by a fixed reader, nothing preloaded).
 - **A type's schema cached for good**: within the family its URI names
   one schema, never changed under it; asked of the registry once, kept
   in the mrepo's `avro` layer (`base-docs-package`, `mrepo/avro`).
@@ -339,43 +267,38 @@ in part: `base-docs-avro`, and the boot's part, `base-docs-haicc`,
   the encoding (types, names, fingerprints, validation, is and is-like,
   logical types; JSON kept in AVRO's shapes is typed by them too): it
   encodes nothing. `mycelium-value`, the simple value transformations
-  (the human, 2026-11-27: "why not mycelium-value for the simple value
-  transformation, and the more complex ones can have their own
-  module?"): a value to bytes and back by a handler, an extension, an
+  (agreed): a value to bytes and back by a handler, an extension, an
   encode and a decode, what a storage container is given; JSON, and
   AVRO's binary by a type, plain within the family, its fingerprint in
   front where bytes cross between families (`base-docs-avro`,
-  "Fingerprints"). A
-  module of its own only for a transformation that brings its own
-  machinery (Parquet, an AVRO container file). Not a module a value
-  type (the human: "is it really necessary to have a module for each
-  value type?"): `mycelium-value-json` and the first build's
-  `mycelium-value-avro` go into it as what uses them is brought over.
-  The storage containers the same way (the human, 2026-11-27: "simple
-  ones together, complex ones in their own module"): one
-  `mycelium-container` for the simple ones, a folder of documents and a
-  stream of records, each given a handler; `mycelium-container-document`
-  holds both today and is renamed into it when the request history
-  moves to AVRO containers, not before; a container that brings its own
-  machinery (an AVRO container file, a bundle) a module of its own.
+  "Fingerprints"). A module of its own only for a transformation that
+  brings its own machinery (Parquet, an AVRO container file). Not a
+  module a value type (agreed): `mycelium-value-json` and the first
+  build's `mycelium-value-avro` go into it as what uses them is brought
+  over (`mycelium-value-avro` removed instead with SPLectral's stage 1,
+  decided, its last active user gone; not built). The storage containers
+  the same way (agreed): one `mycelium-container` for the simple ones, a
+  folder of documents and a stream of records, each given a handler;
+  `mycelium-container-document` holds both today and is renamed into it
+  when the request history moves to AVRO containers, not before; a
+  container that brings its own machinery (an AVRO container file, a
+  bundle) a module of its own.
 - **Replicated**: on a swarm, the registry at the master, replicated to
   the peers; a peer also from its sources, and a swarm managed by a
-  local host replicating even its master from the host (the human:
-  "These flows can be discussed later"). The replicating mode cascaded
-  down from the installing manager (the human: "by triggering a
-  'replicated installer' boot on deploy").
-- **The variant name always present**, as the in-use indicator (the
-  human: "the variant name always plays part, as the in-use indicator,
-  even if the schema is the same as the base type"); a variant with the
+  local host replicating even its master from the host (these flows to
+  be discussed later). The replicating mode cascaded down from the
+  installing manager (agreed), by triggering a "replicated installer"
+  boot on deploy.
+- **The variant name always present**, as the in-use indicator, even if
+  the schema is the same as the base type (agreed); a variant with the
   base's schema is not declared, it is derived.
 - **Writers and readers**: a writer writes under its unit's name; a
   position reads under its own.
-- **A package self-contained, collated upward** (the human, 2026-11-21:
-  "we need self-containment for the packages, so it needs to contain
-  sufficient schema information"): its types sealed with it (built);
-  collated by the schema registry, from the packages in the install's
-  sources. An mrepo's own register is not collated from its packages at
-  deploy (written so before): it is dynamic, filled from the registry.
+- **A package self-contained, collated upward** (agreed): its types
+  sealed with it (built); collated by the schema registry, from the
+  packages in the install's sources. An mrepo's own register is not
+  collated from its packages at deploy: it is dynamic, filled from the
+  registry.
 - **Who declares what**: the runtime package the envelope, the request
   and the attachment, each package what it keeps and what its actions
   attach, the registry component its own entry: a type declared by the
@@ -388,168 +311,119 @@ in part: `base-docs-avro`, and the boot's part, `base-docs-haicc`,
   (`crud/create`); a query predicate, `is-like`.
 - **The object container file** (its schema inside), for sets that move
   between repositories; inside a topic, the single-object encoding.
-- **The record a container, its value of the type it names** (the
-  human, 2026-11-26: "A value will never be just a request, could be any
-  data structure. The schema for a kafka record is that way"; 2026-11-30:
-  "So Kafka record is defined as a data container, not a data
-  structure"): topic, key, offset, timestamp, headers; the value any
-  data structure, its type named in the record's headers (`valueType`, a
-  declared type's internal URI), the topic's variant naming what every
-  record there is; typed apart from the container. A request is the value type
-  of the request streams.
-- **The request, four parts** (the human: "A request has a commandline
-  string version (to be parsed, and will often be used) and a structured
-  schema, still very generic. And a request will get the request
-  processing metadata and potentially returned data"): the command line
-  as typed; the structured form; the processing metadata ("metrics,
-  auditing, all sorts"); what is returned. Its design in discussion,
-  taken carefully (the human: "Don't take no hurry over this. It is an
-  important piece of work that should be done carefully").
-- **Structure where it is operationally necessary, natural language
-  where it is appropriate** (the human: "Structured data is necessary
-  but don't push for it, use it where operationally necessary, and where
-  natural language is appropriate"; "Natural language doesn't mean it
-  isn't easily parsed"): what is acted on exactly is structured (an
-  identifier passed on, a status branched on, an address, a number
-  aggregated, who asked); what was asked, what happened, why it failed
-  and what to do next are said, written so they parse: the outcome
-  first, a fact a line, names exact.
-- **Returned data, an attachment structure** (the human: "I am not
-  convinced that the current returned data sits in a proper structure.
-  Bear in mind there is going to be a lot of natural language. I think
-  returned data should have some sort of 'attachment' structure"): a
-  message, natural language; data attached where the data is the
-  product, each attachment naming its type.
-- **Self-contained levels, the wrapper the transport** (the human,
-  2026-11-26: "The request to/from could be different from the wrapper.
-  The kafka wrapper is the transport envelope. (think self-contained, no
-  dependencies in a cascading stack)"): the envelope says one leg of a
-  record's way and nothing of what its value means; the request carries
-  what is its own, who it is from and to, where its answer goes; neither
-  leans on the other.
-- **A record's headers, a tree** (the human, 2026-11-26: "the header
-  property of a kafka record will (over time) contain a header tree
-  structure with metadata leafs. This will allow the storage of 'journey
-  metadata' etc."): settled (2026-11-30) as a map of JSON values, each
+- **The record a container, its value of the type it names** (agreed):
+  topic, key, offset, timestamp, headers; the value any data structure,
+  its type named in the record's headers (`valueType`, a declared type's
+  internal URI), the topic's variant naming what every record there is;
+  typed apart from the container. A request is the value type of the
+  request streams.
+- **The request, four parts** (agreed): the command line as typed, to be
+  parsed and often used; the structured form, still very generic; the
+  processing metadata (metrics, auditing, all sorts); what is returned,
+  potentially. Its design in discussion, an important piece of work,
+  taken carefully, in no hurry.
+- **Natural language first, structure where it is operationally
+  necessary** (agreed): natural language is the default, structure earns
+  its place; what is acted on exactly is structured (an identifier
+  passed on, a status branched on, an address, a number aggregated, who
+  asked); what was asked, what happened, why it failed and what to do
+  next are said, written so they parse: the outcome first, a fact a
+  line, names exact. The criteria: `base-docs-avro`, "Structure or
+  language".
+- **Returned data, an attachment structure** (agreed): a message,
+  natural language; data attached where the data is the product, each
+  attachment naming its type.
+- **Self-contained levels, the wrapper the transport** (agreed): the
+  envelope says one leg of a record's way and nothing of what its value
+  means; the request carries what is its own, who it is from and to,
+  where its answer goes; neither leans on the other.
+- **A record's headers, a tree** (agreed): over time a header tree
+  structure with metadata leaves; settled as a map of JSON values, each
   of the declared subtype of `json` its key names, keyed by that
-  subtype's variant name (the human: "Header: map of string to JSON? I
-  think that should do it. A narrowing from object, but I think it is
-  all we need"; "the key is a type name and that allows us to map a
-  handler"): `valueType` built; journey metadata a header of its own
-  type, later.
-- **AVRO, JS and JSON, the same structure** (the human: "we have to use
-  AVRO, JS and JSON compatible structures. That is important. So request
-  could be stored in AVRO"): every field of a concrete type; AVRO has no
-  any, and none is wanted: JSON only as a JSON encapsulated type, the
-  base `json` (a value's JSON text in AVRO, the value itself in JSON and
+  subtype's variant name, the key a type name so a handler can be mapped
+  to it: `valueType` built; journey metadata a header of its own type,
+  later.
+- **AVRO, JS and JSON, the same structure** (agreed): every field of a
+  concrete type, so a request can be stored in AVRO; AVRO has no any,
+  and none is wanted: JSON only as a JSON encapsulated type, the base
+  `json` (a value's JSON text in AVRO, the value itself in JSON and
   memory, the first build's form kept), its content typed by a declared
   subtype (`base-docs-avro`, "Data shapes"); built for the headers.
-- **The schema set as the structure loads** (the human: "The system we
-  are building will set the schema as it loads the structure, that is
-  the reason we are going with the schema registry and the avro layer"):
-  the `avro` layer and the registry hold the types, a topic's variant
-  its structure; a record names its value's type by URI, an attachment
-  its content's (`base-docs-avro`, "Data in motion is fully
-  self-contained"; built, 2026-11-30, the record's in its headers).
-- **Structure as data** (the human, 2026-11-30: "Then out approach would
-  be data structure as data, with avro types and AVRO variants declaring
-  the structure variant of a folder for instance"; "Then the structure
-  registered resolves the functionality that is required to deal with
-  it"): a folder's structure a declared type, its variant at its
-  position naming it (a topic, a node's kind, a link, a layer); the
-  logical layer reads structure from the variants, across linked mrepos
-  too, the physical layer browses as it is. The direction of the mapping
-  of types to handlers (the human: "Type now have an external meaning:
-  who should deal with them. This is a new part of the registry. A
-  mapping of handlers"): a type names its handler (the hooks, of type
-  `hook/script`, the runtime's; a header by its subtype of `json`), the
-  mapping the registry's, later. Built: the variants naming what is at
-  the runtime package's positions; not the reading by them, nor the
-  mapping.
-- **A type named, to be read** (the human: "Shouldn't you use a named
-  natural language identifier as well then?"): by its URI, what is read
-  and loaded by, unique within the family; its fingerprint for what
-  crosses between families (`base-docs-avro`, "Fingerprints").
-- **Natural language that maps to a schema**, a future vision (the
-  human: "what I hope to do in future is have natural language that
-  also maps to an AVRO schema, structure that is embedded in the natural
-  language").
-- **Across a family's boundary, import and export** (the human,
-  2026-11-21: "A new family would mean import/export across a
-  boundary"): data from another family mapped and validated there.
+- **The schema set as the structure loads** (agreed): the `avro` layer
+  and the registry hold the types, a topic's variant its structure; a
+  record names its value's type by URI, an attachment its content's
+  (`base-docs-avro`, "Data in motion is fully self-contained"; built,
+  the record's in its headers).
+- **Structure as data** (agreed): a folder's structure a declared type,
+  its variant at its position naming it (a topic, a node's kind, a link,
+  a layer); the logical layer reads structure from the variants, across
+  linked mrepos too, the physical layer browses as it is. The direction
+  of the mapping of types to handlers: a type names its handler (the
+  hooks, of type `hook/script`, the runtime's; a header by its subtype
+  of `json`), the mapping the registry's, later. Built: the variants
+  naming what is at the runtime package's positions; not the reading by
+  them, nor the mapping.
+- **A type named, to be read** (agreed): by its URI, what is read and
+  loaded by, unique within the family; its fingerprint for what crosses
+  between families (`base-docs-avro`, "Fingerprints").
+- **Natural language that maps to a schema**, a future vision (agreed):
+  natural language that also maps to an AVRO schema, structure embedded
+  in the natural language.
+- **Across a family's boundary, import and export** (agreed): data from
+  another family mapped and validated there.
 - **An attachment embedded, a wrapper carrying its content as bytes**
-  (the human, 2026-11-27: "I think we should embed with an attachment
-  wrapper type"; "what about a wrapper that gives the schema and the
-  attachment itself as bytes, then no variant is necessary"): one fixed
-  type, the attachment: what it is, said; its content's type, by URI;
-  its content, AVRO's binary of the value by that type; or where its
-  value is, when it is not carried. A request is typed whole,
-  nothing set aside; an mrepo that passes an answer on carries the
-  bytes and needs nothing of the content's type. In JSON and in memory
-  the bytes are base64 text (the human: "and we probably want base64
-  encoding"), a logical type of the engine's, as a time is ISO 8601
-  text. Before, 2026-11-26: a side topic of `request/done` for the
-  values ("Attachments are probably best catered for with a side topic
-  of request done?"); not built, the history's move to AVRO containers
-  the place to take it up. A large attachment, pointed to and picked
-  up by a continuation in the answer (the human: "if the response has
-  a continuation to pick up the attachment, wouldn't that work?"):
-  later, when there is one.
-- **A type's URI is unique** (the human, 2026-11-27:
-  "the URI should be unique (within a specific install). We can do
-  fingerprints for evolutions over time, and across different installs,
-  but for a specific deployment the URI should be unique"): it names
+  (agreed): one fixed type, the attachment: what it is, said; its
+  content's type, by URI; its content, AVRO's binary of the value by
+  that type; or where its value is, when it is not carried. A request is
+  typed whole, nothing set aside; an mrepo that passes an answer on
+  carries the bytes and needs nothing of the content's type. In JSON and
+  in memory the bytes are base64 text, a logical type of the engine's,
+  as a time is ISO 8601 text. Before: a side topic of `request/done` for
+  the values; not built, the history's move to AVRO containers the place
+  to take it up. A large attachment, pointed to and picked up by a
+  continuation in the answer: later, when there is one.
+- **A type's URI is unique** (agreed): unique within an install,
+  fingerprints for evolutions over time and across installs; it names
   one schema there, the registry refusing another under it. So content
   as bytes is read by the type its URI names; the wrapper carries no
-  fingerprint. Since (2026-11-29): the URI unique within a family, a
-  fingerprint for what crosses between families (`base-docs-avro`,
-  "Data shapes", "Within a family the URI, across families the
-  fingerprint"); a new version in the family a new type name, the
-  fingerprint on the type (the human, 2026-11-29: "New version in
-  family=new type name"; "Fingerprint on type").
-- **Every type by a URI, AVRO's own too** (the human, 2026-11-27:
-  "Wouldn't we have an AVRO URI type?"): a primitive is named by a URI
-  in a namespace of AVRO's own (`avro/string`), held by every mrepo
-  without asking; an attachment's `type` is always a URI.
-- **Encoding and decoding under the hood** (the human, 2026-11-27: "it
-  should be 'under the hood', seamless. I think it is part of standard
-  transformation. We'll have more of that kind coming. Command convert
-  in readable from as needed"): a standard transformation of the
-  platform's own processing; an action hands over a value and is given
-  a value, never bytes; what shows an answer to a reader converts it
-  into a readable form as needed.
-- **Checked at the boundary, trusted inside** (the human, 2026-11-27:
-  "why is a check needed, we are in a trusted environment"): a check
-  only at a boundary with an untrusted writer, another install (through
-  an RPC server later); within an install nothing written is checked
-  again where it is read, an answer an mrepo collects from another of
-  its install taken as it is (`base-docs-avro`, "Internal is trusted";
-  built, 2026-11-30: the inbox checks no type).
-- **What is attached is not also said** (the human, 2026-11-27, of a
-  schema in the registry's answer: "it shouldn't have been in the
-  response anyway"): the message says what it is, the data is the
+  fingerprint. Now: the URI unique within a family, a fingerprint for
+  what crosses between families (`base-docs-avro`, "Data shapes",
+  "Within a family the URI, across families the fingerprint"); a new
+  version in the family a new type name, the fingerprint on the type.
+- **Every type by a URI, AVRO's own too** (agreed): a primitive is named
+  by a URI in a namespace of AVRO's own (`avro/string`), held by every
+  mrepo without asking; an attachment's `type` is always a URI.
+- **Encoding and decoding under the hood** (agreed): seamless, a
+  standard transformation of the platform's own processing, more of that
+  kind to come; an action hands over a value and is given a value, never
+  bytes; what shows an answer to a reader converts it into a readable
+  form as needed.
+- **Checked at the boundary, trusted inside** (agreed): a check only at
+  a boundary with an untrusted writer, another install (through an RPC
+  server later); within an install nothing written is checked again
+  where it is read, an answer an mrepo collects from another of its
+  install taken as it is (`base-docs-avro`, "Internal is trusted";
+  built: the inbox checks no type).
+- **What is attached is not also said** (agreed, of a schema in the
+  registry's answer): the message says what it is, the data is the
   attachment's.
-- **A request sent on is linked, not copied** (the human, 2026-11-26:
-  "it is in request/done elsewhere and the info does not need to be
-  duplicated, but request should be linked"): its identity the mrepo's
-  unique URI and its offset there, no guid; a trace through a chain,
-  later, a leaf of the record's header tree.
+- **A request sent on is linked, not copied** (agreed): it is in
+  `request/done` elsewhere; its identity the mrepo's unique URI and its
+  offset there, no guid; a trace through a chain, later, a leaf of the
+  record's header tree.
 - **XPath's queries logged in a structure of their own**, optionally
-  (the human, 2026-11-26): the physical log, back with xpath's own type
-  when xpath is brought to the request. Decided (the human, 2026-12-01:
-  "start with always written? we can guard it with a config later"):
-  always written to start, a record an `XPathRequest`
-  (`base-docs-xpath`, "Single access point"), built (2026-12-01); a
+  (agreed): the physical log, back with xpath's own type when xpath is
+  brought to the request. Decided: always written to start, a record an
+  `XPathRequest` (`base-docs-xpath`, "Single access point"), built; a
   config to guard it, later.
-- **Types made by an install**, later (the human, 2026-11-25: "data
-  research, greater AI autonomy and the system is used to explore
-  before making changes"): two origins in the registry, from packages
-  (collated, rebuilt on redeploy) and from the install (registered
-  while it runs, kept); an existing core type's name a variant, named
-  from its base (`base-docs-avro`, "Names"; first written: namespaced
-  on its creator), a new name a core type in the install's
-  own scope; promotion the HDLC path, into a package's `types/`, the
-  old name an alias; nothing removed while data refers to it.
+- **Types made by an install**, later (agreed), for data research,
+  greater AI autonomy, the system used to explore before making changes:
+  two origins in the registry, from packages (collated, rebuilt on
+  redeploy) and from the install (registered while it runs, kept); an
+  existing core type's name a variant, named from its base
+  (`base-docs-avro`, "Names"), a new name a core type in the install's
+  own scope; promotion the HDLC path, into a package's `types/`, the old
+  name an alias; nothing removed while data refers to it.
 
 ## P2P
 
@@ -559,30 +433,22 @@ boundary is found, not assumed, once Hypercore is understood. Links over
 copies follow naturally from the cluster: a peer holds links and loads
 lazily what it reads.
 
-- **P2P patterns, not always remote members** (the human, 2026-11-28:
-  "the design patterns that we use geared towards a p2p approach does
-  not mean that everything always has to run on a swarm of remote
-  members. It should be possible to collocate the parts of our design on
-  a single server for instance and 'compact' it into a high performance
-  unit. I think using e.g. AVRO rpc should help us with that"): the
-  parts keep their contracts (requests, records, types) wherever they
-  run; collocated on one server, what crosses between them goes the
-  short way (in process, or by AVRO RPC, as the request realms foresee
-  an RPC server in front of an inbox), compacted into one high
-  performance unit; spread over a swarm, the p2p way. Where a part runs
-  is a deployment's choice, not the design's: the aim is designs
-  invariant to being highly remote or highly collocated, and it is the
-  decentralisation that makes them so (the human: "the p2p direction
-  has the aim to come up with designs that are invariant to being
-  highly remote or highly collocated. And I think it is the
-  decentralisation that does it"). Today one host already
-  holds a swarm and its peers, a dispatch on one machine a drop into
-  the peer's inbox folder; the compacting, AVRO RPC: not built.
+- **P2P patterns, not always remote members** (agreed): the parts keep
+  their contracts (requests, records, types) wherever they run;
+  collocated on one server, what crosses between them goes the short way
+  (in process, or by AVRO RPC, as the request realms foresee an RPC
+  server in front of an inbox), compacted into one high performance
+  unit; spread over a swarm, the p2p way. Where a part runs is a
+  deployment's choice, not the design's: the aim is designs invariant to
+  being highly remote or highly collocated, and it is the
+  decentralisation that makes them so. Today one host already holds a
+  swarm and its peers, a dispatch on one machine a drop into the peer's
+  inbox folder; the compacting, AVRO RPC: not built.
 
 ## Connectivity
 
-Research, not done (2026-10-26): how peers reach each other beyond one
-network, each option a probe, a phone on mobile data the hard case.
+Research, not done: how peers reach each other beyond one network, each
+option a probe, a phone on mobile data the hard case.
 
 - **Direct holepunching** between peers over the public HyperDHT.
 - **A home peer reachable from outside** (a public IP, a forwarded UDP
@@ -603,7 +469,7 @@ phone and a home peer are tested from a local machine.
 
 Every application needs it: private instance repositories, replicated
 only between the owner's paired devices, encrypted, with an always-on
-blind peer for availability. Research, not done (2026-10-26):
+blind peer for availability. Research, not done:
 
 - **Holepunch's building blocks** checked against their current
   documentation: keys and discovery keys, `encryptionKey`, the
@@ -617,29 +483,29 @@ blind peer for availability. Research, not done (2026-10-26):
 - **A cloud session's private data**: how it gets what it needs, and
   whether an AI session can act as an operator.
 - **Post-quantum readiness**: Holepunch's stack is classical (Ed25519,
-  X25519), with no post-quantum plan found (2026-10-26); symmetric
-  encryption and hashing hold. The risk is harvest now, decrypt later
-  on key exchange. By default keys move out of band (pairing by QR or
-  locally). To check: whether sodium-native exposes libsodium 1.0.22's
-  ML-KEM768 or X-Wing; a post-quantum handshake inside a Hyperswarm
-  connection (the third-party `post-quantum-core` approach); WireGuard
-  with an out-of-band preshared key, or Rosenpass, between one's own
-  devices; SSH's hybrid ML-KEM for git; whether Bare's TLS negotiates
+  X25519), with no post-quantum plan found; symmetric encryption and
+  hashing hold. The risk is harvest now, decrypt later on key exchange.
+  By default keys move out of band (pairing by QR or locally). To check:
+  whether sodium-native exposes libsodium 1.0.22's ML-KEM768 or X-Wing;
+  a post-quantum handshake inside a Hyperswarm connection (the
+  third-party `post-quantum-core` approach); WireGuard with an
+  out-of-band preshared key, or Rosenpass, between one's own devices;
+  SSH's hybrid ML-KEM for git; whether Bare's TLS negotiates
   X25519MLKEM768 for a peer's UI.
 
 ## Devices
 
-A full peer on every device, the phone included (2026-10-26): Bare in an
-app, or Termux (a Termux probe agreed for later); a peer's git store and
-its local UI on the phone; a real phone in the test loop, its execution
-data read like any peer's.
+A full peer on every device, the phone included: Bare in an app, or
+Termux (a Termux probe agreed for later); a peer's git store and its
+local UI on the phone; a real phone in the test loop, its execution data
+read like any peer's.
 
 ## Values
 
-Agreed with the human, 2026-11-08: the data type, encodings and
-containers (compact-encoding the envelope, AVRO the content; RPC on the
-replication connection); mycelium repositories, the branch model and
-portable execution; the levels' structure, Pear below HAICC.
+Agreed: the data type, encodings and containers (compact-encoding the
+envelope, AVRO the content; RPC on the replication connection); mycelium
+repositories, the branch model and portable execution; the levels'
+structure, Pear below HAICC.
 
 ## Cluster
 
@@ -670,8 +536,7 @@ Bundles are the transport between repositories outside replication:
 self-contained, immutable, verifiable, shared by hash. Loose objects stay
 the working store; deltas are an optimisation for later.
 
-Where an mrepo's layers are kept (the human, 2026-11-12; settled, not
-built):
+Where an mrepo's layers are kept (settled, not built):
 
 - `main` on the Corestore is the external state; what is on the
   filesystem is the internal state.
@@ -684,27 +549,18 @@ built):
 
 ## Request realms
 
-- **A request realm** (the human, 2026-11-24: "we can separate the
-  'request realms', have encapsulation"): first written as a set of an
-  mrepo's layers through which requests of one kind arrive, are
-  processed and are answered, with its own consumer; now a plane over
-  the one processing core (below, "One processing core"): its own inbox
-  and outbox under its prefix, topics both, the processing and the
-  history the core's. Managing the mrepo (deploy, service, crud) is the
-  `haicc` plane's, the management plane; its boxes `haicc/inbox` and
-  `haicc/outbox`.
-- **A platform's traffic in the platform's realm** (the human: "I think
-  the separate layer has merits in terms of 'process separation'. We
-  have two more 'platforms' on the way myctrans and myctral for
-  mycelium repo stuff. I am starting to think that we'd do better
-  putting it in a layer."): SPLectral's exchange with a component (a
-  page asked, the data it needs, the page answered), then `myctral`'s
-  and `myctrans`'s: `<plane>/inbox`, `<plane>/outbox`, laid in by the
-  platform's package as any layer is. Managing the mrepo stays the
-  `haicc` plane's, as protocol actions.
+- **A request realm** (agreed): a plane over the one processing core
+  (below, "One processing core"): its own inbox and outbox under its
+  prefix, topics both, the processing and the history the core's.
+  Managing the mrepo (deploy, service, crud) is the `haicc` plane's, the
+  management plane; its boxes `haicc/inbox` and `haicc/outbox`.
+- **A platform's traffic in the platform's realm** (agreed): SPLectral's
+  exchange with a component (a page asked, the data it needs, the page
+  answered), then `myctral`'s and `myctrans`'s: `<plane>/inbox`,
+  `<plane>/outbox`, laid in by the platform's package as any layer is.
+  Managing the mrepo stays the `haicc` plane's, as protocol actions.
 - **Process separation**: a platform's traffic neither waits behind the
-  mrepo's management nor holds it up; first written as a realm consumed
-  by its own process, now the scheduler's (below).
+  mrepo's management nor holds it up; the scheduler's concern (below).
 - **Encapsulation**: what is a plane's own is in its layers; its
   requests' history read apart by a query (below).
 - **One pattern, written once**: every plane on the same mechanics: a
@@ -713,73 +569,61 @@ built):
   does not write a request loop of its own.
 - **One writer of the repository**: records are dropped into a plane's
   boxes; the runtime commits them, every plane's alike.
-- **Non-local, seamlessly** (the human: "these 'request realms' will
-  probably get an rpc server in future so it becomes a pattern that can
-  be seamlessly non-local"): a plane's inbox and outbox are its whole
-  interface: a record in, its offset the confirmation; its response
-  out, under that offset. A sender uses two calls for it, to drop and
-  to wait for the completed request, and nothing else of a plane. An RPC server in
-  front of a plane takes the same record from elsewhere and answers
-  from its outbox: the sender's calls the same, local or not.
+- **Non-local, seamlessly** (agreed): a plane's inbox and outbox are its
+  whole interface: a record in, its offset the confirmation; its
+  response out, under that offset. A sender uses two calls for it, to
+  drop and to wait for the completed request, and nothing else of a
+  plane. An RPC server in front of a plane takes the same record from
+  elsewhere and answers from its outbox: the sender's calls the same,
+  local or not.
 - **One processing core, a scheduler in front, the planes at its
-  boundary** (the human, 2026-11-29: "we would have a single
-  request/execute setup - single pending queue- but a scheduler in front
-  of it to manage the flow of the request and prioritise and such. If
-  that pattern works, then the core of processing stays untouched. The
-  only thing we need to do is sorting the different planes out. And
-  these would be different sets of inbox/outbox"; "The plane layers can
-  then contain the plane specific information and we have proper
-  separation of concerns"; "that means that the current inbox/outbox
-  set must be moved to the haicc layer, and that we will have layers for
-  each plane in future (splectral, myctral and myctrans)"): every plane
-  (`haicc`, the management plane; SPLectral, `myctral`, `myctrans`) a full request/execute setup by using the one
-  there is, so each scales with it: one `pending` queue, `execute`,
-  `done`, untouched; a scheduler in front, the one step that admits
-  into `pending`, reading every plane's inbox and deciding the order,
-  the priorities and the flow (and, with parallel request threads, how
-  many run); each plane its own inbox and outbox under its prefix
-  (`haicc/inbox`, `haicc/outbox`; `splectral/inbox`,
+  boundary** (agreed): every plane (`haicc`, the management plane;
+  SPLectral, `myctral`, `myctrans`) a full request/execute setup by
+  using the one there is, so each scales with it: one `pending` queue,
+  `execute`, `done`, untouched; a scheduler in front, the one step that
+  admits into `pending`, reading every plane's inbox and deciding the
+  order, the priorities and the flow (and, with parallel request
+  threads, how many run); each plane its own inbox and outbox under its
+  prefix (`haicc/inbox`, `haicc/outbox`; `splectral/inbox`,
   `splectral/outbox`), a request's completed form going to the outbox
-  its `reply` names. The boxes are tied to their plane (the human,
-  2026-11-29: "The inbox outbox are tied to a plane"): a record's topic
+  its `reply` names. The boxes are tied to their plane: a record's topic
   its plane's position, the same form for both (`/haicc/inbox`,
   `/haicc/outbox`); a `reply` an address, the asker's plane outbox by
   its URI (`/<uri>/haicc/outbox`), the outbox there written by the
   asker's own runtime (not built: every reply still goes to the
-  answering mrepo's one outbox). Each plane's layers hold what is its own (its
-  boxes, its state, its config), the core the processing: a plane's
-  requests in the history read apart by a query on where they came
-  from. Not built: the scheduler; SPLectral's exchange still a loop of
-  its own.
-- **A request's name by its plane, its number by the core** (the human,
-  2026-11-29: "keep the unique offset based name (with layer) for the
-  request throughout. The request number was to identify the branch
-  that holds the execute request/main pair. The number was created to
-  have a parent id context. Separate concerns please"): its name
-  `{ mrepo, layer, offset }`, the offset its plane's inbox gave it, its
-  identity throughout, a sender's wait by it; its number given as it is
-  admitted into `pending`, by the one admitter (the scheduler; until it
-  is built, the runtime's intake), never repeated in the mrepo, kept by
-  name in `pending` so it goes on after a restart; it names the
+  answering mrepo's one outbox). Each plane's layers hold what is its
+  own (its boxes, its state, its config), the core the processing: a
+  plane's requests in the history read apart by a query on where they
+  came from. Not built: the scheduler; SPLectral's exchange still a loop
+  of its own.
+- **A request's name by its plane, its number by the core** (agreed):
+  its name `{ mrepo, layer, offset }`, the offset its plane's inbox gave
+  it, its identity throughout, a sender's wait by it; its number given
+  as it is admitted into `pending`, by the one admitter (the scheduler;
+  until it is built, the runtime's intake), never repeated in the mrepo,
+  kept by name in `pending` so it goes on after a restart; it names the
   execution branch holding the request and its `main` pair, and is the
   parent id a subrequest carries. A subrequest's answer comes back
-  through the parent's plane inbox, its continuation (built,
-  2026-11-29; `base-docs-package`, `mrepo/request`, "The number",
-  "Commands sent on").
+  through the parent's plane inbox, its continuation (built;
+  `base-docs-package`, `mrepo/request`, "The number", "Commands sent
+  on").
 - **Where it stands**: built, the management plane, `haicc`, on
   streaming layers over the one processing core, its boxes `haicc/inbox`
-  and `haicc/outbox` (2026-11-29), a request numbered as it is admitted,
-  every sender through the two calls (`mrepo-base-request`: `drop`,
-  `completed`). Next: with the log viewer redone, SPLectral's exchange with a
+  and `haicc/outbox`, a request numbered as it is admitted, every sender
+  through the two calls (`mrepo-base-request`: `drop`, `completed`).
+  Next: with the log viewer redone, SPLectral's exchange with a
   component, today two folders beside its mrepo (a record by a GUID,
   removed once taken), made its plane; the runtime committing every
-  plane's boxes. Not built: `myctral`'s and `myctrans`'s planes; the
+  plane's boxes. Decided (SPLectral brought over): a plane beside
+  `haicc` declared by a package, read by the runtime's intake, behind
+  the service's door; SPLectral's stage 2 (`base-package-splectral`,
+  "Decided"). Not built: `myctral`'s and `myctrans`'s planes; the
   scheduler; the RPC server.
 
 
 ## Solutions
 
-The naming (the human, 2026-11-12; settled, not built):
+The naming (settled, not built):
 
 - **A package** brings a protocol and its part of the mrepo structure.
 - **A component** (`base-component-<name>`) delivers a service to the
@@ -798,62 +642,55 @@ The naming (the human, 2026-11-12; settled, not built):
   replication p2p gives, a new install can come in as passive before the
   switch.
 
-The boot, what is not built of it (the human, 2026-11-25 to
-2026-11-27); what is built, its layers and its stages, the senses of
-the word: `base-docs-haicc`, `boot`.
+The boot, what is not built of it (agreed); what is built, its layers
+and its stages, the senses of the word: `base-docs-haicc`, `boot`.
 
-- **JSON at the boundary, with a schema** (the human: "inbox and outbox
-  stay JSON, with a schema. Request history will be stored in avro
-  containers"): a command reaches a runtime, and an mrepo another, as a
-  JSON record in its inbox, typed by `request`, not checked against it
-  where it is read (`base-docs-avro`, "Internal is trusted"); the `haicc`
-  command sends the same and shows what is attached in a readable
-  form. The request history in AVRO
+- **JSON at the boundary, with a schema**: a command reaches a runtime,
+  and an mrepo another, as a JSON record in its inbox, typed by
+  `request`, not checked against it where it is read (`base-docs-avro`,
+  "Internal is trusted"); the `haicc` command sends the same and shows
+  what is attached in a readable form. The request history in AVRO
   container files, their schema inside them.
 - **The other fixtures**: the mrepo registry and the docs, fixtures as
   the schema registry is (`base-docs-haicc`, "Terms", fixture), each
   the usual packages and its own.
-- **Not operational without the schema registry**: mrepos running go on with what they
-  were given; a type not held is not resolved. An essential component
-  (the human).
-- **Repaired by a rebuild** (the human: "If boot is activates for
-  'repair' I prefer a rebuild rather then a service managed approach"):
-  no `service` in the registry component; its operational test failing,
-  the boot deploys it afresh, its full load again. Nothing lost: what
-  it holds is derived from the packages in the sources.
-- **Operational tests in the boot's packages** (the human: "the boot
-  component packages should include test to validate them
-  operationally"): each run in the live install, what "booted" waits
-  for, and what the boot asks when it must know whether to intervene
-  (the human: "a misbehaving schema registry would need boot
-  intervention as it is an essential component").
-- **Folder first, an mrepo on top**, the mrepo registry's (the human:
-  "can we put an mrepo on top of it later in the boot process and switch
-  the 'folder access mode' to 'mrepo access mode'?"): the folder the
-  physical truth, the mrepo its index, rebuildable from it; a local
-  mrepo found by its path in both modes. Not the schema registry's: its
-  truth is the packages in the sources, its type data in its `main`. The
-  mrepo registry: the install's `mrepos/` promoted
-  to a component on top of it; `rns` not part of it, a swarm's.
+- **Not operational without the schema registry**: mrepos running go on
+  with what they were given; a type not held is not resolved. An
+  essential component.
+- **Repaired by a rebuild**: no `service` in the registry component; its
+  operational test failing, the boot deploys it afresh, its full load
+  again. Nothing lost: what it holds is derived from the packages in the
+  sources.
+- **Operational tests in the boot's packages**: each run in the live
+  install, what "booted" waits for, and what the boot asks when it must
+  know whether to intervene, as a misbehaving schema registry would need
+  boot intervention, being an essential component.
+- **Folder first, an mrepo on top**, the mrepo registry's, put on top
+  later in the boot process, switching from folder access mode to mrepo
+  access mode: the folder the physical truth, the mrepo its index,
+  rebuildable from it; a local mrepo found by its path in both modes.
+  Not the schema registry's: its truth is the packages in the sources,
+  its type data in its `main`. The mrepo registry: the install's
+  `mrepos/` promoted to a component on top of it; `rns` not part of it,
+  a swarm's.
 - **`base-solution-boot`**: the solution that wraps it, the boot mrepo
   with its fixtures. A solution deployed after it (the workbench) links
   to the fixtures and deploys none.
-- **Two modes** (the human: "A 'cold initial boot' and a 'cold deployed
-  boot'"): initial, an install's first, its folder data built from the
-  sources; deployed, triggered by an installing manager on a deploy,
-  its data from that manager, direct where local, replicated where
-  remote (the human: "Locally we can give 'direct' access, where remote
-  will use replicated data"). The deployed mode later.
-- **Built with the avro work, step by step** (the human: "That way we
-  can clear loose ends like howto's and such").
+- **Two modes**, a cold initial boot and a cold deployed boot: initial,
+  an install's first, its folder data built from the sources; deployed,
+  triggered by an installing manager on a deploy, its data from that
+  manager, direct where local, replicated where remote. The deployed
+  mode later.
+- **Built with the avro work, step by step**, so loose ends like the
+  howtos are cleared.
 
-Open: how this application relates to the distributed application of
-2026-11-18 (a haicc repository at the top deploying the three platforms,
-"Distributed applications"), to be reconciled.
+Open: how this application relates to the distributed application (a
+haicc repository at the top deploying the three platforms, "Distributed
+applications"), to be reconciled.
 
 ## Deployment
 
-What haicc is for (the human, 2026-11-12):
+What haicc is for (agreed):
 
 - **Its concern is deployment**, global, across swarms; also setting up
   and managing the bridges between swarms.
@@ -863,20 +700,23 @@ What haicc is for (the human, 2026-11-12):
   haicc's own concern.
 
 Superseded since: that the haicc mrepo is the only one with the boot
-protocol (the boot mrepo, the host and SPLectral all deploy), and the web
-of haicc mrepos proxying into a peer's container (a peer in a container
-is a pair, on its own install: `base-docs-haicc`, "pair").
+protocol (the boot mrepo, the host and SPLectral all deploy), and the
+web of haicc mrepos proxying into a peer's container (a peer in a
+container is a pair: `base-docs-haicc`, "pair": a node pair, a node on
+the host and one in the container, their responsibilities divided, not a
+second install; a swarm deployed from a settings document, a template a
+kind of member).
 
 ## Organisations
 
-Agreed 2026-11-02. The layers: the p2p and language substrate, mycelium
-the repository layer, splectrum the language layer, haicc the project
-layer; SPLectral for interaction alongside them. **One rule: engines (all
-code) in `pear-full-square`; what is made with an engine in its layer's
+Agreed. The layers: the p2p and language substrate, mycelium the
+repository layer, splectrum the language layer, haicc the project layer;
+SPLectral for interaction alongside them. **One rule: engines (all code)
+in `pear-full-square`; what is made with an engine in its layer's
 organisation.** A module's prefix names its layer (`mycelium-`,
 `splectral-`, `haicc-`); the organisation says what kind of thing it is.
-Dependencies run one way: everything depends on `pear-full-square`, which
-depends on nothing outside itself.
+Dependencies run one way: everything depends on `pear-full-square`,
+which depends on nothing outside itself.
 
 - **SPLectrum's tool**: the language layer will have a tool of its own,
   its modules (engines) in `pear-full-square`; the `splectrum`
@@ -892,50 +732,39 @@ depends on nothing outside itself.
   mycelium on the p2p layer, the peer and its managers, and the SPLectral
   platform's engine (`splectral-server`; the platform itself, made with
   it, is the haiccing package `base-package-splectral`).
-- **`myctral`: data repositories** (the human, 2026-11-18), the data
-  pillar of a distributed application (below, "Distributed
-  applications"): packages made with mycelium's engines that validate,
-  merge and commit its data structures; the mycelium stack, built on the
-  streaming layer, belongs here.
-- **`myctrans`: data transformation** (the human, 2026-11-18), the
-  transformation pillar: packages that transform, prepare changes and
-  manage the processing. Each of the two builds up the core packages of
-  its area, a natural separation of concerns.
+- **`myctral`: data repositories** (agreed), the data pillar of a
+  distributed application (below, "Distributed applications"): packages
+  made with mycelium's engines that validate, merge and commit its data
+  structures; the mycelium stack, built on the streaming layer, belongs
+  here.
+- **`myctrans`: data transformation** (agreed), the transformation
+  pillar: packages that transform, prepare changes and manage the
+  processing. Each of the two builds up the core packages of its area, a
+  natural separation of concerns.
 - **`splectral`: (interaction) components on the SPLectral platform**, completely
   agnostic of p2p: they work in the platform's abstract world (hosts,
   peers, resources by URI, activity), as mycelium works with the p2p
   layer's abstractions.
-- **SPLectral, the future vision** (the human, 2026-11-02): a platform for
-  multiple functional components that are part of a solution. Approached
-  step by step. First feedback towards it, from the local run of the
-  demos: a solution (the demo
-  app) as one tab with its own menu, its components as tabs inside it;
-  time shown on every screen, not only the timeline.
+- **SPLectral, the future vision** (agreed): a platform for multiple
+  functional components that are part of a solution. Approached step by
+  step. First feedback towards it, from the local run of the demos: a
+  solution (the demo app) as one tab with its own menu, its components
+  as tabs inside it; time shown on every screen, not only the timeline.
 - **`splectrum`: the language layer**: language modules, for building real applications on
   the mycelium p2p platform. What exists now as URI-expressed capabilities,
   together with AVRO (typed values named by URI), becomes a DSL platform:
   that is where splectrum lives.
-- **Language, the SPLectrum way** (the human, 2026-11-28: "languages
-  will anchor into the protocols. The protocols we are designing now are
-  the lowest level of language. Once we have enough of the platform
-  going we can bring meaning and sets of concepts into the mix, that
-  where language sits. It should/would allow us to express requirements
-  in language and then translate them in protocol actions, similar to
-  compiling a language. Very exciting area, but needs a pretty
-  autonomous platform first"): a protocol gives its generic action
-  names their meaning within a single concern, the lowest level;
-  meaning and sets of concepts above it; requirements in language
-  translated into protocol actions, as a language is compiled. Not
+- **Language, the SPLectrum way** (agreed): a protocol gives its generic
+  action names their meaning within a single concern, the lowest level;
+  meaning and sets of concepts above it, once enough of the platform is
+  going; requirements in language translated into protocol actions, as a
+  language is compiled, a pretty autonomous platform needed first. Not
   Mycelium's five languages (URI, XPath, AVRO, Git, Kafka), which are
   the data fabric's.
-- **A computer architecture as a software platform on p2p** (the human:
-  "So in a way we now are setting up an equivalent to a computer
-  architecture (memory, processor, machine language) but as a software
-  platform on p2p. What we build now is the equivalent of the hardware,
-  and splectrum comes into play when we enter the equivalent of
-  software"): what is built now is the hardware's equivalent (the data
-  repository its memory, the runtime executing requests its processor,
-  the protocols its machine language: ours, the mapping); SPLectrum the
+- **A computer architecture as a software platform on p2p** (agreed):
+  what is built now is the hardware's equivalent (the data repository
+  its memory, the runtime executing requests its processor, the
+  protocols its machine language: ours, the mapping); SPLectrum the
   software's, when the platform is autonomous enough.
 - **HAICC, human–AI creative collaboration (in `splectrum`)**: the
   eventual tool for the whole cycle: ideas discussed, designed, requested,
@@ -981,16 +810,15 @@ layer as cascading click and runs.
 
 ## Pipelines
 
-Discussed with the human, 2026-11-13: a direction for the distant horizon.
-What the human said is stated as it is; what is marked proposed or open is
-not agreed. The practicalities are designed when the work reaches it.
+Discussed: a direction for the distant horizon. Its items are the
+human's unless marked proposed or open; those are not agreed. The
+practicalities are designed when the work reaches it.
 
-- **Pipelines kept with their data** (the human, 2026-11-21): "this
-  pattern may become a general pattern: have the pipeline(s) that
-  produces data associated with the data structures (mycelium repos)
-  themselves. But that is for later." Its first case: a how-to, an
-  install on the workbench whose runner produces its report from its
-  own records.
+- **Pipelines kept with their data**: this pattern may become a general
+  pattern, the pipelines that produce data associated with the data
+  structures (mycelium repos) themselves; for later. Its first case: a
+  how-to, an install on the workbench whose runner produces its report
+  from its own records.
 
 ### The pipeline engine
 
@@ -1039,18 +867,17 @@ works on a batch, not on one record).
 
 #### The core of `myctrans`
 
-Agreed with the human, 2026-11-18 ("Your idea is spot on"), with the
-distributed applications (below): the pipeline engine is the core of
-`myctrans`, the transformation platform. A `myctrans` component is a
-pipeline; the platform deploys pipelines and runs them, as SPLectral
-deploys and runs interaction components. It revises "Its state" and the
-end of a pipeline above: the pipeline's state is no longer a branch of the
-data's `main`.
+Agreed, with the distributed applications (below): the pipeline engine
+is the core of `myctrans`, the transformation platform. A `myctrans`
+component is a pipeline; the platform deploys pipelines and runs them,
+as SPLectral deploys and runs interaction components. It revises "Its
+state" and the end of a pipeline above: the pipeline's state is no
+longer a branch of the data's `main`.
 
-- **Why** (the human): it offloads the pressure that would otherwise be
-  on the commit pipeline of the data repository; it separates the
-  concerns; and processing state held outside the data repository's
-  request and execution framework is a lot easier to manage.
+- **Why**: it offloads the pressure that would otherwise be on the
+  commit pipeline of the data repository; it separates the concerns; and
+  processing state held outside the data repository's request and
+  execution framework is a lot easier to manage.
 - **The two sides.** `myctrans`, the pipeline: steps built from core
   actions, its definition (the order, the error paths, the execution
   plan), its processing state. `myctral`, the data repository: it
@@ -1097,8 +924,8 @@ stream).
 
 ### A database server
 
-The human: the pipeline engine is a necessity when mycelium is implemented
-as a database server. A reading of how they meet, not designed: a query a
+The pipeline engine is a necessity when mycelium is implemented as a
+database server. A reading of how they meet, not designed: a query a
 pipeline, its operators steps on the core actions (CRUD first); the
 execution plan the query plan; the transaction a pipeline's proposal (a
 snapshot of `main` read, one commit at the end by the data repository, a
@@ -1131,16 +958,15 @@ refusal or the pipeline's state discarded a rollback: "The core of
 
 ### Overlays, and distributed transactions
 
-The human, 2026-11-14 (with the shortcuts moved into `main`, a file
-beside the node's document). A node
-can draw its data from several mrepos and hold local data beside it: what
-is seen is the combination, an overlay; what is stored stays apart, and a
-write goes to the local side only. For instance a local layer adds
-processed documents to an input data structure while keeping both
-separate.
+A node can draw its data from several mrepos and hold local data beside
+it: what is seen is the combination, an overlay; what is stored stays
+apart, and a write goes to the local side only. (With the shortcuts
+moved into `main`, a file beside the node's document.) For instance a
+local layer adds processed documents to an input data structure while
+keeping both separate.
 
-**We can create distributed transactions with these overlays** (the
-human). A reading of how, not designed: every party writes its part of a
+**We can create distributed transactions with these overlays**. A
+reading of how, not designed: every party writes its part of a
 transaction into its own mrepo, an atomic commit there, tied to the
 others by the request's key; nobody writes into another's data, so
 nothing is locked. The overlay decides what is seen: the parts become
@@ -1151,10 +977,10 @@ branch, one commit at the end, across mrepos.
 
 ## Distributed applications
 
-Discussed with the human, 2026-11-18, from the SPLectral proof of
-concept: the direction distributed applications on p2p take, and how the
-packages for each responsibility are organised. Agreed as direction; the
-practicalities are designed when the work reaches them.
+Discussed, from the SPLectral proof of concept: the direction
+distributed applications on p2p take, and how the packages for each
+responsibility are organised. Agreed as direction; the practicalities
+are designed when the work reaches them.
 
 - **Three pillars, haicc on top.** Three component types are enough:
   data, transformation, interaction. Each pillar is a platform with its
@@ -1186,22 +1012,21 @@ practicalities are designed when the work reaches them.
 - **An application is a haicc repository at the top** that deploys the
   three platforms; the platforms deploy the components. Realising it
   takes time.
-- **To explore: a component deployed in two parts**: haicc creates the
-  mrepo and hands it over to the platform, which deploys the component
-  on it; the component can then have two runtimes, one writer per layer.
-- **The pipeline engine is `myctrans`'s core** (agreed, 2026-11-18): a
-  `myctrans` component a pipeline, its processing state in its own
-  repository, its end a proposal to the data repository ("Pipelines",
-  "The core of `myctrans`").
+- **A component, one package** (decided, SPLectral brought over): an
+  ordinary package deployed from its list, its traffic on a plane its
+  package defines, behind the service's door.
+- **The pipeline engine is `myctrans`'s core** (agreed): a `myctrans`
+  component a pipeline, its processing state in its own repository, its
+  end a proposal to the data repository ("Pipelines", "The core of
+  `myctrans`").
 
 The order, not scheduled (each step designed before it is requested as a
 phase; scheduled, it leaves the vision):
 
 1. **SPLectral, the terminal equivalent**: components that issue
    commands through its server; the proof of concept's findings fixed.
-2. **A component deployed in two parts**: haicc creates the mrepo, the
-   platform deploys the component on it; one install shape for every
-   platform.
+2. **A component, one package**: deployed from its list, its traffic on
+   its package's plane; one install shape for every platform (decided).
 3. **`myctral`, its core**: a data repository that validates, merges and
    commits mycelium's data structures; the forms of a proposed change
    and of a refusal; the negotiation.
@@ -1214,54 +1039,85 @@ phase; scheduled, it leaves the vision):
 
 ## Help and haici
 
-The human, 2026-11-13 to 2026-11-15. What was built of it: the static
-side as the `info` protocol (a package's pages read by keywords), the
-how-tos as pages in the packages, read with `info`; their direction,
-runnable how-tos, is `base-docs-hdlc`'s ("Working demos"). Built too
-(2026-11-20, 2026-11-21): the flag unit (`mrepo-base-request`,
-`flags/`); dynamic help, `--flags help` on a command answered by
-`help/annotate` where it would run (`base-package-help`); feedback on a
-command, `--flags feedback <text>` recorded by `haici/feedback`
-(`base-package-haici`), the request log its store; both answered in
-natural language, the record with `--raw`. Both parked with their
-packages for the schema migration: the two flags come back when help
-and haici are brought over. The rest is direction.
+Agreed. What was built of it: the static side as the `info` protocol (a
+package's pages read by keywords), the how-tos as pages in the packages,
+read with `info`; their direction, runnable how-tos, is
+`base-docs-hdlc`'s ("Working demos"). Built too: the flag unit
+(`mrepo-base-request`, `flags/`); dynamic help, `--flags help` on a
+command answered by `help/annotate` where it would run
+(`base-package-help`); feedback on a command, `--flags feedback <text>`
+recorded by `haici/feedback` (`base-package-haici`), the request log its
+store; both answered in natural language, the record with `--raw`. Both
+parked with their packages for the schema migration; help brought over
+again, in the runtime ring beside `info`, in every package's list for
+now, a group package later; haici brought over again, a package of its
+own beside help in every list: `feedback` answered in words, read back
+with `haici/read`. The rest is direction.
 
 - **Three kinds of help** (settled): static help, about the packages'
   composition, design and decisions, complete; dynamic help, a full
-  command described in context; and the how-tos, "very important": "the
-  entry point to scope an activity on the platform", "what do you want to
-  do plus how-to options".
+  command described in context; and the how-tos, very important: the
+  entry point to scope an activity on the platform, what do you want to
+  do plus how-to options.
+- **Documentation kept distilled, hydrated for its install** (agreed):
+  the documentation is kept distilled; a hydrator writes a defined set
+  of it out in prose when it is mounted, for the install's lifetime
+  only. Two purposes: a test of the documentation, a hydration making
+  clear where it is not understood (hydrations compared, against earlier
+  ones too, so evolution can be judged); and supporting documentation,
+  for first-time users. A hydration can be coloured, the context it is
+  written in: the documentation written out with a view to how-tos, for
+  instance. Not built.
+- **Dynamic help, a flag on whatever command, built in stages**
+  (agreed): its facts from code, no agent in it. Stage 1, built: the
+  command as understood, the door's answer here and now, its arguments,
+  what it does, the command to run it, where to read more. Stage 2:
+  where it stands (its position and layer, the mrepo answering, its
+  service state) and what is offered there (decided: in the flag's
+  answer a line each, what is offered by name, grouped by protocol; in
+  the direct form each action's line and arguments; one position, a link
+  said and not read across; read as the command would, logically;
+  offered by the door's own rule). Stage 3: evolved positions, a query
+  selecting several nodes, links, layers. In stages 2 and 3, `help
+  <URI>` as a direct command, no command on it (for an xpath query only,
+  for instance `help swarms/swarm-1/node[@status=down]`): what the URI
+  selects, each position, what is offered there; a selection run dry
+  before a command is put on it.
 - **`haici`, human AI continuous improvement** (settled; its first
-  action, `feedback`, built): it starts from the request log, "the one place that has all the information", parsed
-  into its sections (metrics, warnings and errors, audit, the use of the
+  actions, `feedback` and `read`, built): it starts from the request
+  log, the one place that has all the information, parsed into its
+  sections (metrics, warnings and errors, audit, the use of the
   protocols, what was asked of help and not found); learning simply
   first, sophistication built up. Its findings are rooted in the package
   they belong to, not where they were seen, and reach the packages that
   use it. Ours, proposed: `haici` proposes, a change goes through the
-  development process, it never edits a package.
-- **Headless Claude** (settled): a user, a generator ("not only user"),
-  and the filler of what is not built yet; "generating dynamic howto
-  feedback"; "our setup is recursive and fractal". Ours, proposed: a
-  generated how-to counts once a second headless Claude, given only the
-  install and the activity, finds it and does it; an action documented
-  and not coded run by headless Claude with its README as its contract,
-  until code replaces it.
+  development process, it never edits a package. Brought over in stages
+  (agreed): first `feedback` back, the flag and the direct form, a
+  package of its own in the runtime ring, every mrepo able to take
+  feedback (feedback only needs reporting locally), read back where it
+  was left (`haici/read`, from its `feedback` log entry: the smallest
+  first piece of the loop); built (stage 1); then the loop, the request
+  log read and its findings, each a design of its own.
+- **Headless Claude** (settled): a user, a generator, and the filler of
+  what is not built yet; generating dynamic how-to feedback; our setup
+  is recursive and fractal. Ours, proposed: a generated how-to counts
+  once a second headless Claude, given only the install and the
+  activity, finds it and does it; an action documented and not coded run
+  by headless Claude with its README as its contract, until code
+  replaces it.
 
 ## Queries across links
 
-XPath across linked mrepos (the human, 2026-11-14 and 2026-11-15;
-settled, not built; the first phase, inside one mrepo, is
-`base-docs-xpath`):
+XPath across linked mrepos (settled, not built; the first phase, inside
+one mrepo, is `base-docs-xpath`):
 
 - **Two scenarios**: juxtaposed, the local structure and a linked mrepo
   side by side, each its own stretch of the URI (`crud/read
   host/swarms/*`); stacked, several layers at one position, one on top
   of another (the overlays, "Pipelines").
 - **The segmentation is haicc's**: a query that comes in is rewritten
-  into a pipeline of `haicc` segments and node set merges ("pure haicc as
-  selecting commands and node set merging"); the rewrite made in each
-  mrepo as the query arrives there, its shortcuts its own.
+  into a pipeline of `haicc` segments and node set merges; the rewrite
+  made in each mrepo as the query arrives there, its shortcuts its own.
 - **No cascading**: a linked mrepo answers with node sets already merged
   as far as its own links go; a caller merges one level only.
 - **Single or multiple requests**: a query's plan run in one request or
@@ -1271,37 +1127,33 @@ settled, not built; the first phase, inside one mrepo, is
 
 ## Agents
 
-Discussed with the human, 2026-11-15. What the human said is stated as
-it is; what is marked ours is not agreed.
+Discussed. Its items are the human's unless marked ours; those marked
+ours are not agreed.
 
-- **AI a component of the platform** (the human, 2026-11-27: "AI is
-  going to be an active, full life cycle, internal as well as external
-  component of the platform. Internal is self-contained, docs
-  included"): across the whole lifecycle, from a need to running
-  software; outside, driving the platform as a user does; inside, a
-  component of it, self-contained as every unit is, the documentation
-  it works from inside the install with it.
+- **AI a component of the platform**: across the whole lifecycle, from a
+  need to running software; outside, driving the platform as a user
+  does; inside, a component of it, self-contained as every unit is, the
+  documentation it works from inside the install with it.
 
-- **The direction** (the human): "The beauty of haicc is that it will
-  have custom help and howto tailored to each specific mrepo. That means
-  that you only see what is there and the right version etc. I think this
-  is perfect for agents work."
+- **The direction**: the beauty of haicc is that it will have custom
+  help and howto tailored to each specific mrepo, so only what is there
+  is seen, at the right version; perfect for agents' work.
 - **What follows from it** (ours): an agent learns an mrepo the way a
   human does, from the mrepo itself: its help (what its packages offer,
   at their installed version) and its howto (how to do things there). It
   sees only what is there, so it cannot reach for what is absent, and the
   help cannot be stale, so it does not guess. Every step it takes is an
   ordinary request: gated, logged, audited, committed.
-- **Tried** (2026-11-15, the local machine):
-  Claude Code headless, `claude -p`, allowed only the `haicc` command,
-  asked what `.` and `host` hold. Told nothing but that `haicc --help`
-  exists, it read `help/get` at each, then `crud/read`, and answered
-  correctly: six turns, 24 seconds, no command tried that does not exist.
+- **Tried** (the local machine): Claude Code headless, `claude -p`,
+  allowed only the `haicc` command, asked what `.` and `host` hold. Told
+  nothing but that `haicc --help` exists, it read `help/get` at each,
+  then `crud/read`, and answered correctly: six turns, 24 seconds, no
+  command tried that does not exist.
 - **Two ways to run an agent** (discussed): Claude drives haicc from
   outside (`claude -p` with `haicc` its only tool: works today, on the
-  human's subscription); or haicc starts the agent, a protocol of its own
-  whose tools are the mrepo's protocols (to design). The human: with a
-  swarm, Claude runs on one peer and works from there.
+  human's subscription); or haicc starts the agent, a protocol of its
+  own whose tools are the mrepo's protocols (to design). With a swarm,
+  Claude runs on one peer and works from there.
 - **Ties in with**: command help (the structured external API, the
   help flag answered in the request's context, AI enhanced help as its
   third stage) and HAICC, human–AI creative
@@ -1309,21 +1161,20 @@ it is; what is marked ours is not agreed.
 
 ## Model shaping
 
-Discussed with the human, 2026-11-20. What the human said is stated as
-it is; the rest is ours, put to the human.
+Discussed. Its items are the human's unless marked ours; those marked
+ours were put to the human, not agreed.
 
-- **The direction** (the human): "I would like to use smallish open
-  models tuned on specific that I am sure we can apply." "The more AI
-  autonomy we can have the better. Small local models that take a set
-  of specific task out of the main loop are very useful and once we
-  have the p2p swarms these can run at specific side on specific
-  platform but used throughout the swarm." It should determine the
-  roadmap's priorities.
-- **The first: `hc` as haicc's operator** (agreed, 2026-11-20): a small
-  model that turns an intention into `haicc` commands and continuation
-  scripts, explains them, and works the help and the how-tos; exact on
-  commands rather than broad. Its slots: `howto/plan` and
-  `howto/explore` (not built), headless Claude their placeholder.
+- **The direction**: smallish open models, tuned on specifics, that can
+  surely be applied. The more AI autonomy the better. Small local models
+  that take a set of specific tasks out of the main loop are very
+  useful, and once there are p2p swarms these can run at a specific site
+  on a specific platform but be used throughout the swarm. It should
+  determine the roadmap's priorities.
+- **The first: `hc` as haicc's operator** (agreed): a small model that
+  turns an intention into `haicc` commands and continuation scripts,
+  explains them, and works the help and the how-tos; exact on commands
+  rather than broad. Its slots: `howto/plan` and `howto/explore` (not
+  built), headless Claude their placeholder.
 - **Shaping, not building** (ours): an open model's weights taken as
   they are, tuned (an adapter) for one task; what we own is the data,
   its lineage and the evaluation, not the training.
@@ -1343,19 +1194,18 @@ it is; the rest is ours, put to the human.
     the next adapter, new traces.
   - The runnable how-tos, each step with what it answers, an
     evaluation set as they are.
-- **Placed in the swarm, used throughout it** (the human, above): a
-  model a component on the peer that has the platform for it (its GPU,
-  its runtime), asked from any peer by a request; its weights and
-  adapters objects on Hyperdrive, replicated. One base model, several
-  small adapters, each a task.
-- **Hardware, grown into** (the human, 2026-11-20): "we are not in a
-  hurry and probably can work with platforms that other discard. So we
-  may get a good second hand price. I want to evolve into it, So start
-  small and move up gradually with initial buys still taking part in
-  the work load." What follows (ours): a swarm of unequal peers, each
-  taking the work its hardware suits: an older GPU runs the small
-  models and the evaluations, a bigger one, bought later, shapes them;
-  a peer's capacity is part of what places a model on it.
+- **Placed in the swarm, used throughout it** (above): a model a
+  component on the peer that has the platform for it (its GPU, its
+  runtime), asked from any peer by a request; its weights and adapters
+  objects on Hyperdrive, replicated. One base model, several small
+  adapters, each a task.
+- **Hardware, grown into**: no hurry, and platforms others discard can
+  probably be worked with, so a good second-hand price may be had;
+  evolved into, starting small and moving up gradually, the initial buys
+  still taking part in the workload. What follows (ours): a swarm of
+  unequal peers, each taking the work its hardware suits: an older GPU
+  runs the small models and the evaluations, a bigger one, bought later,
+  shapes them; a peer's capacity is part of what places a model on it.
 - **Kept apart** (ours): the training itself, a job outside haicc's
   runtime (its own stack), given a frozen export of a set and giving
   back an adapter and its metrics as records; the evaluation items in
@@ -1365,31 +1215,27 @@ it is; the rest is ours, put to the human.
 
 ## Continuations
 
-Said 2026-11-16, once a command could answer with a continuation (a
-script to go on with, run by the terminal). What was said is stated as it is; nothing of it is designed.
+Said by the human, once a command could answer with a continuation (a
+script to go on with, run by the terminal). Its items are the human's,
+in plain words; nothing of it is designed.
 
-- "I think this continuation idea is another good one. Since we keep
-  request state the system can write the next set of commands on the
-  fly tailored for the mrepo and the interacting user --> please
-  execute at your end. (and we can drive the continuation internally as
-  well, not going to the inbox. I think I am going to make it the heart
-  of a JIT pipeline engine."
-- Earlier, on its reach: "any command may return with a continuation,
-  i.e. now continue executing this script. It is a bit like an JIT
-  pipeline."
+- A continuation: since request state is kept, the system can write the
+  next set of commands on the fly, tailored to the mrepo and the
+  interacting user, executed at the user's end; it can also be driven
+  internally, not through the inbox; possibly the heart of a JIT
+  pipeline engine.
+- On its reach: any command may return with a continuation, i.e. now
+  continue executing this script; a bit like a JIT pipeline.
 - What is built: a fixed script, shell calling `haicc`, answered by a
   deploy, run by the terminal with `sh`; nesting by a script's own
   deploys. Open from here: a continuation written on the fly from the
   request's state; one driven inside an mrepo, not through the inbox; a
-  script
-  used from elsewhere through the registry ("that functionality will be
-  added later, not now").
-- Settled for base, 2026-11-17, to build with the solution install:
-  one gateway, the inbox, every command submitted there; one language,
-  shell calling `haicc`, for a component's scripts and its hooks;
-  continuations in a request's response, run by the terminal; hooks run
-  by the runtime as console commands; base operations protocols, custom
-  versions scripts.
+  script used from elsewhere through the registry, added later, not now.
+- Settled for base, to build with the solution install: one gateway, the
+  inbox, every command submitted there; one language, shell calling
+  `haicc`, for a component's scripts and its hooks; continuations in a
+  request's response, run by the terminal; hooks run by the runtime as
+  console commands; base operations protocols, custom versions scripts.
 
 ## Repository layers
 

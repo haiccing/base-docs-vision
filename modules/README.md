@@ -13,7 +13,6 @@ modules for linux-x64, linux-arm64, each with its version, licence and source in
 
 - [mrepo-base-info](pear-full-square/mrepo-base-info/)
 - [mrepo-base-request](pear-full-square/mrepo-base-request/)
-- [mrepo-base-xpath](pear-full-square/mrepo-base-xpath/)
 - [mycelium-avro](pear-full-square/mycelium-avro/)
 - [mycelium-container-document](pear-full-square/mycelium-container-document/)
 - [mycelium-git](pear-full-square/mycelium-git/)
@@ -22,5 +21,4 @@ modules for linux-x64, linux-arm64, each with its version, licence and source in
 - [mycelium-value](pear-full-square/mycelium-value/)
 - [mycelium-value-json](pear-full-square/mycelium-value-json/)
 - [mycelium-xpath](pear-full-square/mycelium-xpath/)
-- [mycelium-xpath-physical](pear-full-square/mycelium-xpath-physical/)
 - [pkgm-base-check](pear-full-square/pkgm-base-check/)
