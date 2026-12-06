@@ -19,10 +19,10 @@ vision.
 ## Mycelium
 
 Mycelium is the data repository concept (agreed): stream processing and
-data change records first; XPath over it, logical apart from physical;
-AVRO the base layer of its data; the paradigms (objects, documents,
-tables) built on top. The data repository plane and the processing plane
-are a functional split on it ("The four planes").
+data change records first; XPath over it, logical apart from physical
+("XPath"); AVRO the base layer of its data; the paradigms (objects,
+documents, tables) built on top. The data repository plane and the
+processing plane are a functional split on it ("The four planes").
 
 From the bottom:
 
@@ -294,11 +294,6 @@ and the boot's part, `base-docs-haicc`, `boot`.
   base's schema is not declared, it is derived.
 - **Writers and readers**: a writer writes under its unit's name; a
   position reads under its own.
-- **A package self-contained, collated upward** (agreed): its types
-  sealed with it (built); collated by the schema registry, from the
-  packages in the install's sources. An mrepo's own register is not
-  collated from its packages at deploy: it is dynamic, filled from the
-  registry.
 - **Who declares what**: the runtime package the envelope, the request
   and the attachment, each package what it keeps and what its actions
   attach, the registry component its own entry: a type declared by the
@@ -356,13 +351,125 @@ and the boot's part, `base-docs-haicc`, `boot`.
   the record's in its headers).
 - **Structure as data** (agreed): a folder's structure a declared type,
   its variant at its position naming it (a topic, a node's kind, a link,
-  a layer); the logical layer reads structure from the variants, across
-  linked mrepos too, the physical layer browses as it is. The direction
-  of the mapping of types to handlers: a type names its handler (the
-  hooks, of type `hook/script`, the runtime's; a header by its subtype
-  of `json`), the mapping the registry's, later. Built: the variants
-  naming what is at the runtime package's positions; not the reading by
-  them, nor the mapping.
+  a layer); the variants the mapping between logical and physical
+  ("XPath"); handlers: the items below. Built: the variants at the
+  runtime package's positions, applied by XPath where it maps a query
+  onto storage (`base-docs-xpath`, "Structure at a medium transition");
+  not the handler mapping.
+- **AVRO, several concerns** (agreed): the general profile (types,
+  names, data shapes, fingerprints), on URI alone; the variants
+  (below); the RPC server, to come ("Request realms").
+- **A variant, one mechanism, two uses** (agreed): a variant at a
+  position names a single type or a type mixture (a composition,
+  `request/record`). Static: the structure there, the mapping between
+  logical and physical ("XPath"; built: `avro/variants/<position>`).
+  Dynamic: the same variant mapped to specific functionality, and that
+  to a handler, a function that operates on that data structure;
+  expected to matter more than the static side.
+- **A functional mapping is not a type** (agreed): it maps a type onto
+  functionality; the types' rules (`base-docs-avro`, "Core types") do
+  not apply to it. Named in its package's namespace, apart from the
+  types by its first level ("Packages"):
+  `<org>/<package>/handlers/<function>/<input type>`
+  (`haiccing/base-package-service/handlers/initialise/request`), the
+  input type last, its last segment that type's short name.
+- **Short names**: Open: whether a variant at a position, a type or a
+  mixture of types used there, follows the types' rule
+  (`base-docs-avro`, "Every type and subtype unique by its name").
+- **One exposing package** (agreed): a module's mappings are exposed
+  within one package, the one that exposes the module, as a protocol is
+  one package's; a mapping's record names the code that runs, a
+  module's function (`<org>/<module>/<function>`), so a function moved
+  to another module changes its record, not its name. Other packages
+  may carry the module as a dependency, not as functionality they
+  expose. Open: whether the exposing package is the module's
+  `principal` (`base-docs-package`, `principal`).
+- **The link between modules and packages, explicit** (agreed): the
+  package says what (its types, the variants it defines), the modules
+  (`pear-full-square`) how (their functions); the mappings link the
+  two, where `package.json`'s `modules` and `principal` and
+  `protocol.js`'s wiring leave it implicit today.
+- **Gathered at deploy, run in its package** (agreed): the mappings of
+  the packages in a deployable package's list put together at deploy,
+  one list, made available to the runtime; each handler runs in its
+  exposing package's context, on that package's dependencies (its
+  bundle, its copies of the modules), so packages signed off for the
+  functionality they expose share no dependencies (`base-docs-hdlc`,
+  "Single concern", "Shared in development, copied into packages"). One
+  of two stages; the other, the registry's at build time (proposed: "In
+  `handlers/`", below).
+- **Internal functionality** (agreed): code modules expose mappings, a
+  function mapped on its input data structure, its output said for
+  information; together, the internal functionality. Chaining handlers
+  checks compatibility: a handler's required input against the data
+  structure it is sourced from.
+- **External functionality** (agreed): protocol actions mapped onto
+  functional mappings, and those onto handlers; these mappings are the
+  external functionality, in planes: `haicc`, `splectral`, `myctral`,
+  `myctrans` ("The four planes", "Request realms").
+- **Resolved along the name** (proposed): a mapping found by its URI,
+  exact; a URI with none of its own falls back to its base's, a
+  variant's level dropped, so a variant needs one only where its
+  handling differs; a composed name by its outermost structure
+  (`request/stream/record` by the stream's record's handler, given its
+  inner type).
+- **Designed with XPath's mapping** (proposed): the handler mapping and
+  the mapping applying the variants ("XPath") designed together, not
+  one after the other.
+- **Data type and handler apart** (discussed): a position registers its
+  data type, its variant, and a handler only where there is one (a
+  folder like the inbox, its watcher invoking it on new records); kept
+  apart: XPath's mapping applies the variant alone, a position may have
+  more than one reactor, a handler's input is checked against the
+  position's type.
+- **The `handlers` and `api` layers** (discussed): a `handlers` layer,
+  the function map as data (a mapping's URI to the code that runs it,
+  its input data structure and its output), written by a commissioning
+  step from the packages' declarations; an `api` layer, the protocol
+  actions mapped onto the functional mappings with each action's config,
+  written by the protocol protocol (`activate`, `deactivate`), today's
+  `protocols` layer evolved; `avro` stays data structure.
+- **Commission and activation**: Open: their order (proposed: the
+  commission registers the handlers, then activates, the boot hook's
+  activations moved into it); the bootstrap (what commissions and
+  activates runs before its own registration: the runtime's own,
+  hardcoded, a small fixed set); separate layers, or folders of one.
+- **Concerns their own packages** (discussed): code concerns split into
+  packages of their own with the handlers; the costs: lists grow, each
+  package installable on its own, the runtime booting before any
+  handler (what it needs to start, hardcoded), "one package, one
+  protocol" against a package of handlers with no commands (to
+  decide), new repositories.
+- **A grouping package** (discussed): a list, no code, no protocol, no
+  mrepo of its own, injected in place where a list names it, never
+  last; the tools expand it, a cycle refused; one level to start.
+- **Meaning and code** (discussed): externally by meaning
+  (`protocol/action`, a protocol the actions on one data object),
+  internally by code (`<org>/<module>/<function>`); the `api` layer
+  joins them; packages split along meaning, not modules.
+- **In `handlers/`** (proposed): a package declares its mappings in a
+  `handlers/` folder beside `types/` (the folder proposed; the name's
+  `handlers` level agreed, "Packages"), each its function, its input
+  data structure and its output; the registry gathers them from the
+  sources, as it gathers types, and checks a chain's compatibility at
+  build time (a handler's required input against what it is sourced
+  from).
+- **Module names as levels** (discussed): a module's name unpacked into
+  URI levels in a mapping's record (`mrepo-base-request` as
+  `base/mrepo/request`), more meaningful as a target. Open: the naming
+  rule (the order, a family for every module, what a hyphen means),
+  with the cost of renaming.
+- **The mapping's forms** (proposed): a position's handler on its
+  variant's record (`{ type, handler }`) or a registration beside it; a
+  mapping declared as an AVRO protocol's message (request, response); a
+  package's `protocol.js`, which fuses each action's config with its
+  function, split: an action to a mapping to a function, so a handler
+  is invoked alike from a command, a folder's watcher or another
+  handler.
+- **Left open**: Open: how a module declares its mappings (beside its
+  code, in its README, a structured declaration); how the registry
+  holds and answers them; what a handler is, a protocol action or a
+  function; what is fixed in code meanwhile.
 - **A type named, to be read** (agreed): by its URI, what is read and
   loaded by, unique within the family; its fingerprint for what crosses
   between families (`base-docs-avro`, "Fingerprints").
@@ -424,6 +531,45 @@ and the boot's part, `base-docs-haicc`, `boot`.
   (`base-docs-avro`, "Names"), a new name a core type in the install's
   own scope; promotion the HDLC path, into a package's `types/`, the old
   name an alias; nothing removed while data refers to it.
+
+## XPath
+
+Direction; what is built is `base-docs-xpath`'s.
+
+- **Logical, mapped, physical** (agreed): a logical query is pure
+  XPath, on URI alone; the variants (AVRO) express the mapping between
+  logical and physical, through which a logical query is transformed
+  into a physical selection; neither the logical query nor the stored
+  data reads them, the mapping applies them. `request/done/*`, logical;
+  the variant at `request/done`, a topic of request records; the
+  selection over its stored offset files, latest first.
+- **The physical selection in XPath** (agreed): a design decision of
+  the physical selector's implementation. Built within one medium, by
+  pointer only (`base-docs-xpath`: "The node set", a batch a physical
+  query; "Structure at a medium transition"; "Shortcuts", a link a
+  chunk end). Direction: a logical query, mapped, becomes physical
+  XPath chunks, one for each physical section it crosses (links,
+  storage containers; documents and AVRO containers once logical
+  selectors reach into them); another medium could map to another
+  language (SQL).
+- **XPath a package of its own** (agreed, when the handlers are
+  mapped): `base-package-xpath`, the XPath modules' principal, the
+  `xpath/log` layer and the `xpath-request` type moving with it;
+  `mycelium-avro` the same way to `base-package-avro` (proposed; "Type
+  system", "The data side, a package").
+- **In phases**: functions where they can be done efficiently (agreed);
+  what is not built in two phases (ours): phase 2, the fan-out over
+  shortcuts ("Queries across links"), descendants, the union, `count()`,
+  a bare position joined with something else; phase 3, the axes written
+  out, the siblings after a node, a filter's path that crosses a
+  shortcut, the other string, number and boolean functions; a node set
+  in the system's order by default, a set order (a sort) on request,
+  what depends on position repeatable only on a set order (ours, to
+  confirm). Full coverage in steps: `base-docs-xpath`, "Standard only".
+- **Physical mode** (`--flags physical`): dots in a name only in
+  physical mode (agreed; `base-docs-uri`, "Names", as built, allows a
+  file's extensions); Open: a logical name without its extension;
+  hidden files visible, read-only, in physical mode (ours).
 
 ## P2P
 
@@ -794,6 +940,18 @@ mycelium, `third-party` and ours, `p2p`; then `mycelium`; `splectral`;
 code comes in once, at the boundary, and is ours from then on. Projects
 layer as cascading click and runs.
 
+- **A package names its components by their path in it** (agreed): a
+  component's URI is `<org>/<package>/<part>/<path>`, the first level
+  the part of the package it is in (its folder: `types`, `handlers`,
+  `howto`, `scripts`, ...), as a layer is the first level of an mrepo's
+  URI: `haiccing/base-package-runtime/types/hook/script`,
+  `haiccing/base-package-service/handlers/initialise/request`. Kinds
+  side by side, no reserved word, their names disjoint by their first
+  level. Built for a how-to's key (`<org>/<package>/howto/<name>`,
+  `base-docs-haicc`, "Terms", namespace); not yet for a type's URI nor
+  a script's name (each `<org>/<package>/<name>`). Brought together by
+  the package specification when built (`base-docs-package`).
+
 ## Releases
 
 - Pear (Holepunch's runtime and platform for p2p applications: staged,
@@ -1124,6 +1282,16 @@ one mrepo, is `base-docs-xpath`):
   a step a request, depending on how long processing takes; the mode a
   configuration option, the first implementation measured to find where
   one becomes the other.
+- **A plan of three step kinds** (ours): select, one segment inside one
+  mrepo; filter, a node set made smaller; merge, node sets combined. A
+  filter pushed down where juxtaposed, each mrepo filtering its own
+  before it answers; run after the merge where stacked, the layer on
+  top possibly changing what it reads.
+- **Its questions**: Open: a query typed in a shell, its quoting; the
+  stacked merge's rule (which layer is on top, a node replaced whole or
+  combined); a command that is not a read, run at a selection; a hop
+  that cannot be made; where the merge and the rewrite live; the plan
+  recorded so a run can be repeated; a replica's read beside the hop.
 
 ## Agents
 
