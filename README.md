@@ -23,6 +23,14 @@ data change records first; XPath over it, logical apart from physical
 ("XPath"); AVRO the base layer of its data; the paradigms (objects,
 documents, tables) built on top. The data repository plane and the
 processing plane are a functional split on it ("The four planes").
+A constant layer (agreed), no family in its modules' names
+("Organisations"): a module's concern and its exposed handlers defined
+and kept a constant. Its dependency tree a good design (agreed); Open:
+that design, from today's imports: in code, `mycelium-avro` on
+`mycelium-uri` (`mycelium-git` imports nothing of ours); in tests, among
+them, the storage modules on `mycelium-value-json`, `mycelium-value` on
+`mycelium-avro`, `mycelium-git` on `mycelium-uri`. The
+request-processing items below: their place, "Request realms".
 
 From the bottom:
 
@@ -30,7 +38,8 @@ From the bottom:
   filesystems git engines run on, sit here.
 - **mycelium-git:** objects, trees, checkpoints and the repository rules,
   over a backend contract with several engines. p2p-git on Hyperdrive is
-  one of the main components.
+  one of the main components. Git at the base layer, within mycelium
+  (agreed).
 - **AVRO:** objects become data structures, with schemas and typed values.
   From here up, a URI names a typed value, not stored bytes.
 - **One type system, an encoding per storage** (agreed): the schema is
@@ -87,11 +96,16 @@ From the bottom:
   pattern: a piece of work is one object, made from its input and
   fulfilled by its processing into its output, its whole history in it;
   logged locally from it while it lives, kept as a log of it once
-  complete. Built: the request record (one record around a request, its
-  `returned` filled in, its processing log in it); the `XPathRequest`
-  (`base-docs-xpath`, "Single access point"). Decided, not built:
-  handlers with one data structure for their input and their output,
-  discussed with the handler mapping ("Type system").
+  complete. **The fulfilment request** (agreed): a pattern, in contrast
+  to the usual request-response pattern, to be the standard pattern;
+  new, alongside request and execute: a data structure of which a
+  command or an XPath selector is a part, its result included, an
+  internal part of it by lazy loading; one data structure passed around
+  and given back. Built, so far: the request record (one record around a
+  request, its `returned` filled in, its processing log in it); the
+  `XPathRequest` (`base-docs-xpath`, "Single access point"). Decided,
+  not built: handlers with one data structure for their input and their
+  output, discussed with the handler mapping ("Type system").
 - **Synchronous request processing, by full state preservation**
   (agreed): a request that needs another processed first keeps its whole
   state on its own branch of `request/execute`, the request it handed
@@ -154,11 +168,12 @@ From the bottom:
   commit with its manifest and the offsets it was taken up to, the
   schema AVRO's carried into Parquet's.
 
-`mycelium-uri` and `mycelium-xpath` are the shared vocabulary across all
-four. On top sit the **repository paradigms**: the dev env, the test-run
-instance, the module repository, data instance repositories. Each is its
-own set of rules and capabilities; the request flow, deploy, publish and
-sync belong to the paradigms that use them.
+`mycelium-uri` and `mycelium-xpath` are the shared vocabulary across its
+four layers (Hypercore, `mycelium-git`, AVRO, Kafka). On top sit the
+**repository paradigms**: the dev env, the test-run instance, the
+module repository, data instance repositories. Each is its own set of
+rules and capabilities; the request flow, deploy, publish and sync
+belong to the paradigms that use them.
 
 ## The four planes
 
@@ -297,7 +312,11 @@ and the boot's part, `base-docs-haicc`, `boot`.
 - **Who declares what**: the runtime package the envelope, the request
   and the attachment, each package what it keeps and what its actions
   attach, the registry component its own entry: a type declared by the
-  package that owns its contract, never moved.
+  package that owns its contract, never moved. Open: the constant
+  layers' contracts, their record types `base` types today
+  (`haiccing/base-package-runtime/request/stream/record`;
+  `haiccing/base-package-runtime/xpath-request`: "XPath", "XPath a
+  package of its own").
 - **The checks**: in each package's own test, its `types/` valid AVRO,
   following "Data shapes", a `doc` everywhere; across the family, in the
   code check, each core type declared by one package only, every
@@ -456,8 +475,8 @@ and the boot's part, `base-docs-haicc`, `boot`.
   from).
 - **Module names as levels** (discussed): a module's name unpacked into
   URI levels in a mapping's record (`mrepo-base-request` as
-  `base/mrepo/request`), more meaningful as a target. Open: the naming
-  rule (the order, a family for every module, what a hyphen means),
+  `base/mrepo/request`), more meaningful as a target. The order and the
+  family: "Organisations". Open: what a hyphen means, and the levels,
   with the cost of renaming.
 - **The mapping's forms** (proposed): a position's handler on its
   variant's record (`{ type, handler }`) or a registration beside it; a
@@ -536,13 +555,16 @@ and the boot's part, `base-docs-haicc`, `boot`.
 
 Direction; what is built is `base-docs-xpath`'s.
 
-- **Logical, mapped, physical** (agreed): a logical query is pure
-  XPath, on URI alone; the variants (AVRO) express the mapping between
-  logical and physical, through which a logical query is transformed
-  into a physical selection; neither the logical query nor the stored
-  data reads them, the mapping applies them. `request/done/*`, logical;
-  the variant at `request/done`, a topic of request records; the
-  selection over its stored offset files, latest first.
+- **Logical, mapped, physical** (agreed): XPath a constant layer, its
+  interfaces clear between logical, structure mapping and physical; a
+  logical query is pure XPath, on URI alone; the variants (AVRO) express
+  the mapping between logical and physical, its fixed basis the whole of
+  AVRO ("Type system", "AVRO, several concerns"), through which a
+  logical query is transformed into a physical selection; neither the
+  logical query nor the stored data reads them, the mapping applies
+  them. `request/done/*`, logical; the variant at `request/done`, a
+  topic of request records; the selection over its stored offset files,
+  latest first.
 - **The physical selection in XPath** (agreed): a design decision of
   the physical selector's implementation. Built within one medium, by
   pointer only (`base-docs-xpath`: "The node set", a batch a physical
@@ -741,7 +763,16 @@ Where an mrepo's layers are kept (settled, not built):
   own (its boxes, its state, its config), the core the processing: a
   plane's requests in the history read apart by a query on where they
   came from. Not built: the scheduler; SPLectral's exchange still a loop
-  of its own.
+  of its own. **The core, a constant layer** (agreed): request and
+  execute, the explicit engine every plane runs on, not mycelium's
+  concern; its interfaces the request streaming record and the data and
+  metadata execution state layers (`base-docs-package`,
+  `mrepo/execute/`); what changes is the infill: a request fulfilment
+  channel on data in motion records, an interface into execute running
+  on git. Open: the place of the request-processing items, in "Mycelium"
+  today ("Lazy and functional", "One object", the fulfilment request
+  with it, "Synchronous request processing"); an internal plane for the core,
+  perhaps (the human's word).
 - **A request's name by its plane, its number by the core** (agreed):
   its name `{ mrepo, layer, offset }`, the offset its plane's inbox gave
   it, its identity throughout, a sender's wait by it; its number given
@@ -772,6 +803,9 @@ Where an mrepo's layers are kept (settled, not built):
 The naming (settled, not built):
 
 - **A package** brings a protocol and its part of the mrepo structure.
+- **More package kinds** (agreed): `protocol` the first named (one
+  package, one protocol). Open: the package kinds' list, collected as
+  each package is renamed.
 - **A component** (`base-component-<name>`) delivers a service to the
   solution; the components are its physical view.
 - **An application** (`base-application-<name>`) delivers user-facing
@@ -859,10 +893,21 @@ Agreed. The layers: the p2p and language substrate, mycelium the
 repository layer, splectrum the language layer, haicc the project layer;
 SPLectral for interaction alongside them. **One rule: engines (all code)
 in `pear-full-square`; what is made with an engine in its layer's
-organisation.** A module's prefix names its layer (`mycelium-`,
-`splectral-`, `haicc-`); the organisation says what kind of thing it is.
-Dependencies run one way: everything depends on `pear-full-square`,
-which depends on nothing outside itself.
+organisation.** The organisation says what kind of thing it is. A
+module is named as a package is, family, package kind, name: a
+package's main module its package's name, where appropriate; the same
+name in two organisations, the module auxiliary, the package deployable; `base`
+kept in a name where the module may evolve in a breaking way (the
+family: `base-docs-avro`, "The family"); the constant layers without a
+family, mycelium's `mycelium-<concern>` ("Mycelium"); each module
+renamed when its package is dealt with. Dependencies run one way:
+everything depends on `pear-full-square`, which depends on nothing
+outside itself. Open: these organisations, the one rule with them, to
+change, not yet in stone, and where name resonance across organisations
+makes sense; the name form of the constant layers outside mycelium,
+XPath's (today `mycelium-xpath`, `mycelium-xpath-physical`,
+`mrepo-base-xpath`) and the processing core's (today `mrepo-base-request`,
+`mrepo-base-execute`).
 
 - **SPLectrum's tool**: the language layer will have a tool of its own,
   its modules (engines) in `pear-full-square`; the `splectrum`
