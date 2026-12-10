@@ -374,7 +374,8 @@ and the boot's part, `base-docs-haicc`, `boot`.
   ("XPath"); handlers: the items below. Built: the variants at the
   runtime package's positions, applied by XPath where it maps a query
   onto storage (`base-docs-xpath`, "Structure at a medium transition");
-  not the handler mapping.
+  the handler mapping, build side: `base-docs-package`, "Handler
+  mapping".
 - **AVRO, several concerns** (agreed): the general profile (types,
   names, data shapes, fingerprints), on URI alone; the variants
   (below); the RPC server, to come ("Request realms").
@@ -391,13 +392,15 @@ and the boot's part, `base-docs-haicc`, `boot`.
   types by its first level ("Packages"):
   `<org>/<package>/handlers/<function>/<input type>`
   (`haiccing/base-package-service/handlers/initialise/request`), the
-  input type last, its last segment that type's short name.
+  input type last, its last segment that type's short name; the
+  runtime's, not a package's action record (`base-docs-package`,
+  "Handler mapping").
 - **Short names**: Open: whether a variant at a position, a type or a
   mixture of types used there, follows the types' rule
   (`base-docs-avro`, "Every type and subtype unique by its name").
 - **One exposing package** (agreed): a module's mappings are exposed
-  within one package, the one that exposes the module, as a protocol is
-  one package's; a mapping's record names the code that runs, a
+  within one package, the one that exposes the module, its protocols
+  together of one overall concern; a mapping's record names the code that runs, a
   module's function (`<org>/<module>/<function>`), so a function moved
   to another module changes its record, not its name. Other packages
   may carry the module as a dependency, not as functionality they
@@ -415,8 +418,8 @@ and the boot's part, `base-docs-haicc`, `boot`.
   bundle, its copies of the modules), so packages signed off for the
   functionality they expose share no dependencies (`base-docs-hdlc`,
   "Single concern", "Shared in development, copied into packages"). One
-  of two stages; the other, the registry's at build time (proposed: "In
-  `handlers/`", below).
+  of two stages; the other, the registry's at build time ("In `handlers/`",
+  below).
 - **Internal functionality** (agreed): code modules expose mappings, a
   function mapped on its input data structure, its output said for
   information; together, the internal functionality. Chaining handlers
@@ -456,8 +459,8 @@ and the boot's part, `base-docs-haicc`, `boot`.
 - **Concerns their own packages** (discussed): code concerns split into
   packages of their own with the handlers; the costs: lists grow, each
   package installable on its own, the runtime booting before any
-  handler (what it needs to start, hardcoded), "one package, one
-  protocol" against a package of handlers with no commands (to
+  handler (what it needs to start, hardcoded), a package's protocols
+  of one overall concern against a package of handlers with no commands (to
   decide), new repositories.
 - **A grouping package** (discussed): a list, no code, no protocol, no
   mrepo of its own, injected in place where a list names it, never
@@ -465,14 +468,12 @@ and the boot's part, `base-docs-haicc`, `boot`.
 - **Meaning and code** (discussed): externally by meaning
   (`protocol/action`, a protocol the actions on one data object),
   internally by code (`<org>/<module>/<function>`); the `api` layer
-  joins them; packages split along meaning, not modules.
-- **In `handlers/`** (proposed): a package declares its mappings in a
-  `handlers/` folder beside `types/` (the folder proposed; the name's
-  `handlers` level agreed, "Packages"), each its function, its input
-  data structure and its output; the registry gathers them from the
-  sources, as it gathers types, and checks a chain's compatibility at
-  build time (a handler's required input against what it is sourced
-  from).
+  joins them at run time; packages split along meaning, not modules.
+- **In `handlers/`** (agreed): the registry gathering a package's
+  functional mappings from the sources, beside its action records
+  (`base-docs-package`, "Handler mapping"),
+  as it gathers types, and checking a chain's compatibility at build
+  time (a handler's required input against what it is sourced from).
 - **Module names as levels** (discussed): a module's name unpacked into
   URI levels in a mapping's record (`mrepo-base-request` as
   `base/mrepo/request`), more meaningful as a target. The order and the
@@ -485,10 +486,9 @@ and the boot's part, `base-docs-haicc`, `boot`.
   function, split: an action to a mapping to a function, so a handler
   is invoked alike from a command, a folder's watcher or another
   handler.
-- **Left open**: Open: how a module declares its mappings (beside its
-  code, in its README, a structured declaration); how the registry
-  holds and answers them; what a handler is, a protocol action or a
-  function; what is fixed in code meanwhile.
+- **Left open**: Open: how the registry holds and answers the mappings;
+  how a functional mapping's name and an action record's, both under
+  `handlers/`, are told apart; what is fixed in code meanwhile.
 - **A type named, to be read** (agreed): by its URI, what is read and
   loaded by, unique within the family; its fingerprint for what crosses
   between families (`base-docs-avro`, "Fingerprints").
